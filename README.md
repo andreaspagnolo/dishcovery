@@ -1,4 +1,4 @@
-# Dishcovery Reproducibility Package
+# Food Image Understanding on Jetson Orin
 
 ## 1. Overview
 
