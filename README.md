@@ -25,39 +25,6 @@ python -m pip install -r requirements.txt
 On Jetson Orin, install the NVIDIA/JetPack-compatible PyTorch and torchvision
 builds before installing the remaining requirements.
 
-Run a syntax check:
-
-```bash
-python -m py_compile code/*.py
-```
-
-Run Task 1 on the 350-image benchmark subset:
-
-```bash
-python code/orin_task1_pipeline.py \
-  --eval-samples 350 \
-  --eval-first \
-  --images-list dataset/MM-Food-100K/images_significant_subset_qwen3_350.txt \
-  --output-json outputs/task1_orin/food100k_350.json \
-  --predictions-csv outputs/task1_orin/food100k_350_predictions.csv
-```
-
-Run Task 2 on the Food500-Cap 350-image subset with the guarded 2B reranker:
-
-```bash
-python code/orin_task2_pipeline.py \
-  --eval-all \
-  --images-list dataset/food500_subset/images.txt \
-  --caption-text-mode caption \
-  --reranker-size 2B \
-  --siglip-top-k 5 \
-  --rerank-top-k 5 \
-  --final-score-mode siglip_guarded \
-  --siglip-keep-gap 2.0 \
-  --output-json outputs/task2_orin/food500_stage4e_reranker2b_guarded.json \
-  --predictions-csv outputs/task2_orin/food500_stage4e_reranker2b_guarded.csv
-```
-
 ## 3. Repository Structure
 
 ```text
@@ -80,10 +47,13 @@ github_repo/
 `-- README.md
 ```
 
-## 4. Data Setup
+## 4. Data Setup and External Resources
 
-The actual image files are external and must be restored before running the
-pipelines. Place them at these paths:
+The actual image files are external and must be downloaded or restored before
+running the pipelines. This repository only commits the code, label files,
+image lists, and metadata needed to reproduce the experiments.
+
+The pipelines expect the local image folders to be available at:
 
 ```text
 dataset/MM-Food-100K/images/
@@ -92,7 +62,42 @@ dataset/dishcovery/Test2/imgs/
 dataset/food500_subset/images/
 ```
 
-The committed metadata files are:
+### 4.1 MM-Food-100K
+
+MM-Food-100K is used for the Task 1 ingredient-recognition experiments. The
+Hugging Face dataset repository is `Codatta/MM-Food-100K`.
+
+Install or update `huggingface_hub`, then download the dataset snapshot:
+
+```bash
+python -m pip install -U huggingface_hub
+python - <<'PY'
+from huggingface_hub import snapshot_download
+
+snapshot_download(
+    repo_id="Codatta/MM-Food-100K",
+    repo_type="dataset",
+    local_dir="dataset/MM-Food-100K/raw",
+    max_workers=50,
+)
+PY
+```
+
+`repo_type="dataset"` is required because `snapshot_download` otherwise treats
+the repository as a model repository by default.
+
+The pipeline expects local image files under:
+
+```text
+dataset/MM-Food-100K/images/
+```
+
+If the downloaded Hugging Face snapshot contains metadata with image URLs rather
+than already-materialized image files, download the referenced images and place
+them in `dataset/MM-Food-100K/images/` using the same filenames expected by the
+image-list files below.
+
+Required committed metadata for MM-Food-100K:
 
 | File | Purpose |
 | --- | --- |
@@ -101,16 +106,118 @@ The committed metadata files are:
 | `dataset/MM-Food-100K/images_significant_subset_qwen3_350.txt` | 350-image Task 1 benchmark subset. |
 | `dataset/MM-Food-100K/image_ground_truth_rows_dishcovery_aligned_qwen3_counts.csv` | Food100K image-to-label row map for cleaned-label experiments. |
 | `dataset/MM-Food-100K/image_ground_truth_rows_oldcaptions_aligned_qwen5_from_rawcsv_aliasmapped.csv` | Food100K image-to-label row map for original-caption alignment. |
-| `dataset/dishcovery/Test1/captions.txt` | Original uncleaned Dishcovery Task 1 labels. |
-| `dataset/dishcovery/Test1/images.txt` | Dishcovery Task 1 test image order. |
-| `dataset/dishcovery/Test2/captions.json` | Dishcovery Task 2 candidate caption bank. |
-| `dataset/dishcovery/Test2/images.txt` | Dishcovery Task 2 test image order. |
+
+### 4.2 Food500-Cap / ISIA Food-500 images
+
+Food500-Cap is used for the Task 2 image-to-caption retrieval experiments. The
+caption metadata used by this repository is committed in `labels/evaluation_data.json`,
+while the corresponding images come from the ISIA Food-500 dataset.
+
+Download the ISIA Food-500 images from the official dataset page:
+
+```text
+http://123.57.42.89/FoodComputing-Dataset/ISIA-Food500.html
+```
+
+After downloading and extracting the dataset, copy or symlink the Food500-Cap
+subset images used by this repository into:
+
+```text
+dataset/food500_subset/images/
+```
+
+The subset image order and metadata are defined by:
+
+| File | Purpose |
+| --- | --- |
 | `dataset/food500_subset/images.txt` | Fixed 350-image Food500-Cap benchmark subset used in the paper. |
 | `dataset/food500_subset/manifest.csv` | Food500-Cap metadata used by Task 2 evaluation. |
 | `labels/evaluation_data.json` | Food500-Cap evaluation captions. |
 
+Verify that the local image folder matches the expected image list:
+
+```bash
+head dataset/food500_subset/images.txt
+ls dataset/food500_subset/images/ | head
+```
+
+### 4.3 Dishcovery Challenge dataset
+
+Dishcovery test data is required for challenge inference and for building the
+final submission file. Download it from the Kaggle competition data page:
+
+```text
+https://www.kaggle.com/competitions/dishcovery-mission-ii-cvpr-2026/data
+```
+
+In the Kaggle web interface, open the **Data** tab and use the **Download All**
+button at the bottom of the page. You may need to sign in to Kaggle and accept
+the competition rules before downloading.
+
+Alternatively, after configuring your Kaggle API credentials, you can download
+from the command line:
+
+```bash
+python -m pip install -U kaggle
+mkdir -p dataset/dishcovery/raw
+kaggle competitions download \
+  -c dishcovery-mission-ii-cvpr-2026 \
+  -p dataset/dishcovery/raw
+unzip dataset/dishcovery/raw/dishcovery-mission-ii-cvpr-2026.zip \
+  -d dataset/dishcovery/raw
+```
+
+After extraction, place the Dishcovery image folders at:
+
+```text
+dataset/dishcovery/Test1/imgs/
+dataset/dishcovery/Test2/imgs/
+```
+
+The committed Dishcovery metadata files are:
+
+| File | Purpose |
+| --- | --- |
+| `dataset/dishcovery/Test1/captions.txt` | Original uncleaned Dishcovery Task 1 labels. |
+| `dataset/dishcovery/Test1/images.txt` | Dishcovery Task 1 test image order. |
+| `dataset/dishcovery/Test2/captions.json` | Dishcovery Task 2 candidate caption bank. |
+| `dataset/dishcovery/Test2/images.txt` | Dishcovery Task 2 test image order. |
+
+### 4.4 Expected final data layout
+
+After downloading all external resources, the dataset folder should look like
+this:
+
+```text
+dataset/
+|-- MM-Food-100K/
+|   |-- raw/
+|   |-- images/
+|   |-- captions_cleaned.txt
+|   |-- images_dishcovery_aligned_qwen3_counts.txt
+|   |-- images_significant_subset_qwen3_350.txt
+|   |-- image_ground_truth_rows_dishcovery_aligned_qwen3_counts.csv
+|   `-- image_ground_truth_rows_oldcaptions_aligned_qwen5_from_rawcsv_aliasmapped.csv
+|-- dishcovery/
+|   |-- raw/
+|   |-- Test1/
+|   |   |-- imgs/
+|   |   |-- captions.txt
+|   |   `-- images.txt
+|   `-- Test2/
+|       |-- imgs/
+|       |-- captions.json
+|       `-- images.txt
+`-- food500_subset/
+    |-- images/
+    |-- images.txt
+    `-- manifest.csv
+```
+
 Generated embeddings and reports are not committed. They are recreated under
-`outputs/cache/` and `outputs/...` when scripts run.
+`outputs/cache/` and `outputs/...` when scripts run. Do not commit downloaded
+image folders, Hugging Face snapshots, generated embeddings, prediction CSVs, or
+challenge submission files.
 
 ## 5. Task 1 Reproduction
 
@@ -262,18 +369,3 @@ python code/build_dishcovery_submission.py \
 
 The output path is under `outputs/`, so it is ignored by git. Do not commit a
 generated `submission.csv`.
-
-## 9. Clean Repository Policy
-
-Committed files are limited to code and metadata needed for reproduction. The
-following are deliberately excluded:
-
-- actual image folders
-- model checkpoints and Hugging Face caches
-- generated embeddings
-- generated reports and prediction CSV files
-- generated challenge submission files
-- demo application code
-
-This keeps the repository small while preserving the commands needed to
-regenerate the experimental outputs.
