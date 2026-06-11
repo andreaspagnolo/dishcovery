@@ -1,0 +1,10 @@
+accelerate
+huggingface_hub
+numpy
+open_clip_torch
+Pillow
+qwen-vl-utils
+sentence-transformers
+torch
+torchvision
+transformers

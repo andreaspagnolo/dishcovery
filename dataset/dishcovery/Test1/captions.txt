@@ -1,0 +1,399 @@
+A plate of food containing almonds
+A plate of food containing apple
+A plate of food containing apples
+A plate of food containing apricots
+A plate of food containing arugula
+A plate of food containing asparagus
+A plate of food containing avocado
+A plate of food containing bacon
+A plate of food containing bagel
+A plate of food containing baguette
+A plate of food containing baked beans
+A plate of food containing balsamic dressing
+A plate of food containing bamboo shoots
+A plate of food containing banana
+A plate of food containing bananas
+A plate of food containing barbecue sauce
+A plate of food containing basil
+A plate of food containing batter
+A plate of food containing bbq sauce
+A plate of food containing bean sprouts
+A plate of food containing beef
+A plate of food containing beef patty
+A plate of food containing beef skewers
+A plate of food containing beer
+A plate of food containing beets
+A plate of food containing berry sauce
+A plate of food containing biscuit stick
+A plate of food containing biscuit sticks
+A plate of food containing bitter melon
+A plate of food containing black beans
+A plate of food containing black fungus
+A plate of food containing black pasta
+A plate of food containing black pepper
+A plate of food containing black rice
+A plate of food containing black-eyed peas
+A plate of food containing blackberries
+A plate of food containing blood sausage
+A plate of food containing blueberries
+A plate of food containing boiled eggs
+A plate of food containing bok choy
+A plate of food containing bonito flakes
+A plate of food containing breading
+A plate of food containing breadsticks
+A plate of food containing broccoli
+A plate of food containing broth
+A plate of food containing buckwheat
+A plate of food containing burger bun
+A plate of food containing burrata
+A plate of food containing cabbage
+A plate of food containing caesar dressing
+A plate of food containing cake layers
+A plate of food containing carrot
+A plate of food containing carrots
+A plate of food containing cashew nuts
+A plate of food containing cashews
+A plate of food containing cauliflower
+A plate of food containing caviar
+A plate of food containing celery
+A plate of food containing cereal
+A plate of food containing cherries
+A plate of food containing cherry tomatoes
+A plate of food containing chestnut cream
+A plate of food containing chestnuts
+A plate of food containing chia seeds
+A plate of food containing chicken breast
+A plate of food containing chicken feet
+A plate of food containing chicken wings
+A plate of food containing chickpeas
+A plate of food containing chocolate cereal
+A plate of food containing chocolate chips
+A plate of food containing chocolate coating
+A plate of food containing chocolate frosting
+A plate of food containing chocolate ice cream
+A plate of food containing chocolate sauce
+A plate of food containing chocolate sprinkles
+A plate of food containing chocolate tart crust
+A plate of food containing chokha (mashed vegetables, spices)
+A plate of food containing cinnamon
+A plate of food containing clams
+A plate of food containing cocktail sauce
+A plate of food containing cocktails
+A plate of food containing cocoa
+A plate of food containing cocoa powder
+A plate of food containing coconut chutney
+A plate of food containing coconut jelly
+A plate of food containing coconut milk
+A plate of food containing coffee
+A plate of food containing coleslaw
+A plate of food containing collard greens
+A plate of food containing cookie dough
+A plate of food containing corn
+A plate of food containing corned beef
+A plate of food containing cottage cheese
+A plate of food containing couscous
+A plate of food containing crab
+A plate of food containing crackers
+A plate of food containing cranberry sauce
+A plate of food containing crawfish
+A plate of food containing cream cheese frosting
+A plate of food containing cream puffs
+A plate of food containing cream sauce
+A plate of food containing creamy dressing
+A plate of food containing crepe
+A plate of food containing crepes
+A plate of food containing crickets
+A plate of food containing crispy cups
+A plate of food containing croissant
+A plate of food containing croquettes
+A plate of food containing croutons
+A plate of food containing cucumber
+A plate of food containing cucumbers
+A plate of food containing cured ham
+A plate of food containing cured meats
+A plate of food containing curly fries
+A plate of food containing curry leaves
+A plate of food containing curry sauce
+A plate of food containing custard
+A plate of food containing dal
+A plate of food containing dango
+A plate of food containing dates
+A plate of food containing decorations
+A plate of food containing dill
+A plate of food containing dosa
+A plate of food containing dragon fruit
+A plate of food containing dried fruits
+A plate of food containing dried meat
+A plate of food containing dried prunes
+A plate of food containing duck
+A plate of food containing dumpling dough
+A plate of food containing dumpling wrappers
+A plate of food containing dumplings
+A plate of food containing durian
+A plate of food containing eclair
+A plate of food containing edamame
+A plate of food containing eel
+A plate of food containing efo riro (vegetable stew)
+A plate of food containing egg
+A plate of food containing egg roll wrappers
+A plate of food containing egg tarts
+A plate of food containing eggplant
+A plate of food containing eggs
+A plate of food containing enchiladas
+A plate of food containing falafel
+A plate of food containing feta cheese
+A plate of food containing fettuccine
+A plate of food containing figs
+A plate of food containing filo dough
+A plate of food containing fish
+A plate of food containing fish balls
+A plate of food containing fish roe
+A plate of food containing flan
+A plate of food containing flax seeds
+A plate of food containing flaxseeds
+A plate of food containing foie gras
+A plate of food containing french fries
+A plate of food containing french toast
+A plate of food containing fried bread
+A plate of food containing fried chicken
+A plate of food containing fried dough
+A plate of food containing fried dough sticks
+A plate of food containing fried insects
+A plate of food containing fried lentil balls
+A plate of food containing fried plantains
+A plate of food containing fried rice
+A plate of food containing fried rolls
+A plate of food containing fries
+A plate of food containing frog legs
+A plate of food containing fufu
+A plate of food containing garlic
+A plate of food containing gelatin
+A plate of food containing gnocchi
+A plate of food containing graham cracker crust
+A plate of food containing granola
+A plate of food containing grape leaves
+A plate of food containing grapefruit
+A plate of food containing grapes
+A plate of food containing grasshoppers
+A plate of food containing green beans
+A plate of food containing green grapes
+A plate of food containing green peas
+A plate of food containing green peppers
+A plate of food containing green tea ice cream
+A plate of food containing green tea powder
+A plate of food containing grilled chicken
+A plate of food containing grilled eel
+A plate of food containing grilled fish
+A plate of food containing grilled pork
+A plate of food containing ground beef
+A plate of food containing ground meat
+A plate of food containing ham
+A plate of food containing hash browns
+A plate of food containing hollandaise sauce
+A plate of food containing honey
+A plate of food containing hummus
+A plate of food containing idli
+A plate of food containing injera
+A plate of food containing insects
+A plate of food containing instant noodles
+A plate of food containing jackfruit
+A plate of food containing jalapeño
+A plate of food containing jalapeños
+A plate of food containing kale
+A plate of food containing ketchup
+A plate of food containing kimchi
+A plate of food containing kiwi
+A plate of food containing ladyfingers
+A plate of food containing lamb
+A plate of food containing lamb chops
+A plate of food containing lasagna noodles
+A plate of food containing lemon
+A plate of food containing lentils
+A plate of food containing lime
+A plate of food containing lime filling
+A plate of food containing litti (wheat flour, ghee, stuffed with sattu)
+A plate of food containing lobster
+A plate of food containing loquats
+A plate of food containing lotus root
+A plate of food containing lychee
+A plate of food containing macadamias
+A plate of food containing macarons
+A plate of food containing mango
+A plate of food containing mangosteen
+A plate of food containing maple syrup
+A plate of food containing mascarpone cheese
+A plate of food containing mashed potatoes
+A plate of food containing matcha
+A plate of food containing matcha powder
+A plate of food containing mayonnaise
+A plate of food containing mealworms
+A plate of food containing meat skewers
+A plate of food containing meatballs
+A plate of food containing meringue
+A plate of food containing milk
+A plate of food containing mint ice cream
+A plate of food containing mozzarella cheese
+A plate of food containing mulberries
+A plate of food containing mushrooms
+A plate of food containing naan
+A plate of food containing napa cabbage
+A plate of food containing noodles
+A plate of food containing nori
+A plate of food containing oatmeal
+A plate of food containing oats
+A plate of food containing octopus
+A plate of food containing okra
+A plate of food containing olives
+A plate of food containing orange
+A plate of food containing orange juice
+A plate of food containing oreo cookies
+A plate of food containing oysters
+A plate of food containing pancake mix
+A plate of food containing pancakes
+A plate of food containing pappadum
+A plate of food containing parmesan cheese
+A plate of food containing pasta
+A plate of food containing peach
+A plate of food containing peaches
+A plate of food containing peanut sauce
+A plate of food containing peanuts
+A plate of food containing pears
+A plate of food containing peas
+A plate of food containing pepperoni
+A plate of food containing pesto
+A plate of food containing pesto sauce
+A plate of food containing phyllo dough
+A plate of food containing phyllo pastry
+A plate of food containing pie crust
+A plate of food containing pierogi
+A plate of food containing pine nuts
+A plate of food containing pineapple
+A plate of food containing pistachios
+A plate of food containing pita bread
+A plate of food containing pizza dough
+A plate of food containing plums
+A plate of food containing poached eggs
+A plate of food containing pomegranate
+A plate of food containing pomegranate seeds
+A plate of food containing pork belly
+A plate of food containing pork chop
+A plate of food containing pork cutlet
+A plate of food containing pork hock
+A plate of food containing pork ribs
+A plate of food containing pork rinds
+A plate of food containing pork trotters
+A plate of food containing potato
+A plate of food containing potatoes
+A plate of food containing pounded yam
+A plate of food containing powdered sugar
+A plate of food containing pralines
+A plate of food containing pretzels
+A plate of food containing prosciutto
+A plate of food containing puff pastry
+A plate of food containing pulled pork
+A plate of food containing pumpkin
+A plate of food containing pumpkin seeds
+A plate of food containing puri
+A plate of food containing purple mousse
+A plate of food containing quail
+A plate of food containing quail eggs
+A plate of food containing quinoa
+A plate of food containing rabri
+A plate of food containing radishes
+A plate of food containing rasgulla
+A plate of food containing raspberries
+A plate of food containing red bean paste
+A plate of food containing red beans
+A plate of food containing red velvet cake
+A plate of food containing refried beans
+A plate of food containing rice
+A plate of food containing rice cakes
+A plate of food containing rice paper
+A plate of food containing ricotta cheese
+A plate of food containing roast duck
+A plate of food containing roasted duck
+A plate of food containing roasted pig
+A plate of food containing rosemary
+A plate of food containing roti
+A plate of food containing salami
+A plate of food containing salmon
+A plate of food containing sambal
+A plate of food containing sambar
+A plate of food containing samosa pastry
+A plate of food containing sardines
+A plate of food containing sashimi
+A plate of food containing sauerkraut
+A plate of food containing sausage
+A plate of food containing sausages
+A plate of food containing scallops
+A plate of food containing sea urchin
+A plate of food containing sesame seeds
+A plate of food containing shaved ice
+A plate of food containing shiitake mushrooms
+A plate of food containing shredded chicken
+A plate of food containing shrimp
+A plate of food containing skewered meat
+A plate of food containing skewers
+A plate of food containing slider bun
+A plate of food containing snack sticks
+A plate of food containing snails
+A plate of food containing soda
+A plate of food containing soft serve ice cream
+A plate of food containing sour cream
+A plate of food containing soy milk
+A plate of food containing spaghetti
+A plate of food containing spaghetti squash
+A plate of food containing spicy sauce
+A plate of food containing spinach
+A plate of food containing spring roll wrappers
+A plate of food containing spring rolls
+A plate of food containing sprinkles
+A plate of food containing squid
+A plate of food containing starfruit
+A plate of food containing steak
+A plate of food containing steamed buns
+A plate of food containing strawberries
+A plate of food containing sushi rice
+A plate of food containing sweet and sour sauce
+A plate of food containing sweet bun
+A plate of food containing sweet potato
+A plate of food containing sweet potato fries
+A plate of food containing syrup
+A plate of food containing taco shell
+A plate of food containing taco shells
+A plate of food containing tahini
+A plate of food containing tapioca pearls
+A plate of food containing tart crust
+A plate of food containing tartar sauce
+A plate of food containing tempura
+A plate of food containing thyme
+A plate of food containing toast
+A plate of food containing tofu
+A plate of food containing tomato
+A plate of food containing tomato sauce
+A plate of food containing tomatoes
+A plate of food containing tortilla
+A plate of food containing tortilla chips
+A plate of food containing tortillas
+A plate of food containing tuna
+A plate of food containing turkey
+A plate of food containing turmeric
+A plate of food containing uni
+A plate of food containing various fish
+A plate of food containing wafer cone
+A plate of food containing waffle
+A plate of food containing waffle cone
+A plate of food containing waffle fries
+A plate of food containing waffles
+A plate of food containing walnuts
+A plate of food containing wasabi
+A plate of food containing watermelon
+A plate of food containing white rice
+A plate of food containing whole chicken
+A plate of food containing whole fish
+A plate of food containing whole grain bread
+A plate of food containing whole pig
+A plate of food containing wrap
+A plate of food containing yellow tomatoes
+A plate of food containing yogurt
+A plate of food containing zucchini
