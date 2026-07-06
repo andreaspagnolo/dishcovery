@@ -19,6 +19,7 @@ os.environ.setdefault("TRANSFORMERS_NO_TF", "1")
 import numpy as np
 from PIL import Image
 
+from edgellm_qwen import EdgeLLMQwenScorer, add_edgellm_args, config_from_args
 from orin_measurements import PowerMonitor, build_benchmark_summary, print_benchmark_summary, query_nvpmodel
 
 
@@ -147,7 +148,7 @@ class Task1Runtime:
     text_embeddings: np.ndarray
     text_cache: dict[str, Any]
     embedder: "OpenCLIPSigLIP2Embedder"
-    qwen: "VisionLanguageScorer | None"
+    qwen: "VisionLanguageScorer | EdgeLLMQwenScorer | None"
     model_load_timings: dict[str, float]
 
 
@@ -194,8 +195,37 @@ def parse_args() -> argparse.Namespace:
             "and the generic Transformers image-text-to-text path otherwise."
         ),
     )
+    add_edgellm_args(parser, default_backend="transformers")
     parser.add_argument("--device", default="cuda", choices=("cuda", "cpu"))
     parser.add_argument("--torch-dtype", default="float16", choices=("float16", "bfloat16", "float32"))
+    parser.add_argument(
+        "--candidate-list-mode",
+        choices=("fixed_topk", "dynamic_relative_delta"),
+        default="fixed_topk",
+        help=(
+            "How to build the SigLIP2 candidate list. fixed_topk keeps --top-k labels. "
+            "dynamic_relative_delta keeps labels close to the top SigLIP2 score, clamped by "
+            "--dynamic-candidate-min-k and --dynamic-candidate-max-k."
+        ),
+    )
+    parser.add_argument(
+        "--dynamic-candidate-relative-delta",
+        type=float,
+        default=0.5,
+        help="For dynamic_relative_delta, keep scores >= top_score - abs(top_score) * this value.",
+    )
+    parser.add_argument(
+        "--dynamic-candidate-min-k",
+        type=int,
+        default=12,
+        help="Minimum candidate count for dynamic_relative_delta.",
+    )
+    parser.add_argument(
+        "--dynamic-candidate-max-k",
+        type=int,
+        default=150,
+        help="Maximum candidate count for dynamic_relative_delta. Use 0 for all labels.",
+    )
     parser.add_argument("--top-k", type=int, default=20)
     parser.add_argument(
         "--selector",
@@ -294,7 +324,10 @@ def parse_args() -> argparse.Namespace:
         default=0,
         help="Override router top-k for expert counting. Default uses the model/layer config.",
     )
-    return parser.parse_args()
+    args = parser.parse_args()
+    if getattr(args, "vlm_backend", "transformers") == "edgellm":
+        args.vlm_family = "qwen"
+    return args
 
 
 def normalize_text(value: str) -> str:
@@ -703,6 +736,48 @@ def build_candidates(labels: list[str], visual_scores: np.ndarray, top_k: int) -
     ]
 
 
+def candidate_count_for_scores(visual_scores: np.ndarray, args: argparse.Namespace) -> tuple[int, dict[str, Any]]:
+    scores = np.asarray(visual_scores, dtype=np.float32)
+    label_count = int(scores.shape[0])
+    if label_count <= 0:
+        raise ValueError("No labels available for candidate selection")
+
+    mode = str(args.candidate_list_mode)
+    if mode == "fixed_topk":
+        count = min(max(1, int(args.top_k)), label_count)
+        return count, {
+            "mode": mode,
+            "top_k": int(args.top_k),
+            "effective_k": count,
+        }
+
+    if mode == "dynamic_relative_delta":
+        relative_delta = float(args.dynamic_candidate_relative_delta)
+        if relative_delta < 0.0:
+            raise ValueError("--dynamic-candidate-relative-delta must be non-negative")
+        min_k = max(1, int(args.dynamic_candidate_min_k))
+        raw_max_k = int(args.dynamic_candidate_max_k)
+        max_k = label_count if raw_max_k <= 0 else min(max(1, raw_max_k), label_count)
+        if min_k > max_k:
+            raise ValueError("--dynamic-candidate-min-k must be <= --dynamic-candidate-max-k")
+        top_score = float(scores.max())
+        threshold = top_score - abs(top_score) * relative_delta
+        raw_count = int((scores >= threshold).sum())
+        count = min(max(raw_count, min_k), max_k)
+        return count, {
+            "mode": mode,
+            "relative_delta": relative_delta,
+            "min_k": min_k,
+            "max_k": max_k,
+            "top_score": top_score,
+            "score_threshold": threshold,
+            "raw_dynamic_k": raw_count,
+            "effective_k": count,
+        }
+
+    raise ValueError(f"Unsupported candidate list mode: {mode}")
+
+
 def build_qwen_prompt(candidates: list[Candidate]) -> str:
     lines = "\n".join(f"{candidate.rank}. {candidate.label}" for candidate in candidates)
     return (
@@ -778,6 +853,39 @@ def resolve_vlm_family(model_id: str, family: str) -> str:
     if family != "auto":
         return family
     return "qwen" if "qwen" in model_id.lower() else "generic"
+
+
+def vlm_runtime_info(args: argparse.Namespace) -> dict[str, Any]:
+    backend = str(getattr(args, "vlm_backend", "transformers"))
+    info: dict[str, Any] = {
+        "vlm_backend": backend,
+        "vlm_backend_arg": backend,
+        "vlm_runtime": "transformers",
+    }
+    if backend != "edgellm":
+        return info
+
+    config = config_from_args(args)
+    info.update(
+        {
+            "vlm_backend": "tensorrt_edgellm",
+            "vlm_runtime": "tensorrt_edgellm",
+            "edgellm_model_name": config.model_name,
+            "edgellm_runtime_mode": config.runtime_mode,
+            "edgellm_llm_engine_profile": config.llm_engine_profile,
+            "edgellm_llm_engine_dir": str(config.llm_engine_dir),
+            "edgellm_visual_engine_dir": str(config.visual_engine_dir),
+            "edgellm_plugin_path": str(config.plugin_path),
+        }
+    )
+    return info
+
+
+def qwen_runtime_source(args: argparse.Namespace) -> str:
+    if str(getattr(args, "vlm_backend", "transformers")) == "edgellm":
+        mode = str(getattr(args, "edgellm_runtime_mode", "subprocess"))
+        return f"task1_runtime_edgellm_{mode}"
+    return "task1_runtime_transformers"
 
 
 class VisionLanguageScorer:
@@ -1202,7 +1310,7 @@ def run_one(
     labels: list[str],
     text_embeddings: np.ndarray,
     embedder: OpenCLIPSigLIP2Embedder,
-    qwen: VisionLanguageScorer | None,
+    qwen: VisionLanguageScorer | EdgeLLMQwenScorer | None,
     args: argparse.Namespace,
 ) -> dict[str, Any]:
     if image_path.is_dir():
@@ -1215,7 +1323,8 @@ def run_one(
     image = Image.open(image_path).convert("RGB")
     image_embedding = embedder.encode_image(image)
     visual_scores = 100.0 * (image_embedding @ text_embeddings.T)
-    candidates = build_candidates(labels, visual_scores, args.top_k)
+    candidate_count, candidate_policy = candidate_count_for_scores(visual_scores, args)
+    candidates = build_candidates(labels, visual_scores, candidate_count)
     timings["siglip2_image_and_topk_sec"] = time.perf_counter() - t0
 
     top1_visual_score = float(candidates[0].visual_score) if candidates else 0.0
@@ -1350,15 +1459,22 @@ def run_one(
             "qwen_model": args.qwen_model,
             "vlm_model": args.qwen_model,
             "vlm_family": resolve_vlm_family(args.qwen_model, args.vlm_family),
+            **vlm_runtime_info(args),
             "device": args.device,
             "torch_dtype": args.torch_dtype,
         },
         "settings": {
+            "candidate_list_mode": args.candidate_list_mode,
+            "dynamic_candidate_relative_delta": args.dynamic_candidate_relative_delta,
+            "dynamic_candidate_min_k": args.dynamic_candidate_min_k,
+            "dynamic_candidate_max_k": args.dynamic_candidate_max_k,
+            "effective_candidate_k": len(candidates),
             "top_k": args.top_k,
             "visual_weight": args.visual_weight,
             "qwen_weight": args.qwen_weight,
             "qwen_possible_weight": args.qwen_possible_weight,
             "qwen_reducer": args.qwen_reducer,
+            "qwen_runtime_source": qwen_runtime_source(args),
             "vlm_prompt_mode": args.vlm_prompt_mode,
             "count_select_min_count": args.count_select_min_count,
             "count_select_max_count": args.count_select_max_count,
@@ -1380,6 +1496,7 @@ def run_one(
             "selector_max_labels": args.selector_max_labels,
         },
         "fusion_mode": fusion_mode,
+        "candidate_policy": candidate_policy,
         "siglip2_top_candidates": [candidate_to_dict(candidate) for candidate in candidates],
         "qwen": {
             "prompt_mode": prompt_mode,
@@ -1522,6 +1639,13 @@ def summarize_skip_vlm(traces: list[dict[str, Any]]) -> dict[str, Any]:
 def build_moe_expert_usage_summary(runtime: Task1Runtime, args: argparse.Namespace) -> dict[str, Any] | None:
     if args.moe_expert_usage_json is None:
         return None
+    if runtime.qwen is not None and str(getattr(args, "vlm_backend", "transformers")) == "edgellm":
+        return {
+            "schema_version": "moe_expert_usage_v1",
+            "model_id": args.qwen_model,
+            "enabled": False,
+            "warning": "MoE expert usage tracking is not available for the EdgeLLM backend.",
+        }
     if runtime.qwen is None or runtime.qwen.moe_tracker is None:
         return {
             "schema_version": "moe_expert_usage_v1",
@@ -1641,17 +1765,22 @@ def load_runtime(args: argparse.Namespace) -> Task1Runtime:
     load_qwen_sec = 0.0
     if not args.mock_qwen_json:
         t0 = time.perf_counter()
-        qwen = VisionLanguageScorer(
-            args.qwen_model,
-            args.vlm_family,
-            args.device,
-            args.torch_dtype,
-            args.qwen_min_pixels,
-            args.qwen_max_pixels,
-            args.qwen_max_new_tokens,
-            track_moe_experts=args.moe_expert_usage_json is not None,
-            moe_expert_top_k=args.moe_expert_top_k,
-        )
+        if str(getattr(args, "vlm_backend", "transformers")) == "edgellm":
+            if args.moe_expert_usage_json is not None:
+                print("MoE expert usage tracking is not available for the EdgeLLM backend.")
+            qwen = EdgeLLMQwenScorer.from_args(args, max_new_tokens=args.qwen_max_new_tokens)
+        else:
+            qwen = VisionLanguageScorer(
+                args.qwen_model,
+                args.vlm_family,
+                args.device,
+                args.torch_dtype,
+                args.qwen_min_pixels,
+                args.qwen_max_pixels,
+                args.qwen_max_new_tokens,
+                track_moe_experts=args.moe_expert_usage_json is not None,
+                moe_expert_top_k=args.moe_expert_top_k,
+            )
         load_qwen_sec = time.perf_counter() - t0
     model_load_timings = {
         "load_siglip2_sec": load_siglip2_sec,
@@ -1792,8 +1921,18 @@ def main() -> None:
             "qwen_model": args.qwen_model,
             "vlm_model": args.qwen_model,
             "vlm_family": resolve_vlm_family(args.qwen_model, args.vlm_family),
+            **vlm_runtime_info(args),
             "device": args.device,
             "torch_dtype": args.torch_dtype,
+        },
+        "settings": {
+            "candidate_list_mode": args.candidate_list_mode,
+            "dynamic_candidate_relative_delta": args.dynamic_candidate_relative_delta,
+            "dynamic_candidate_min_k": args.dynamic_candidate_min_k,
+            "dynamic_candidate_max_k": args.dynamic_candidate_max_k,
+            "top_k": args.top_k,
+            "vlm_prompt_mode": args.vlm_prompt_mode,
+            "qwen_runtime_source": qwen_runtime_source(args),
         },
         "text_cache": runtime.text_cache,
         "traces": traces,

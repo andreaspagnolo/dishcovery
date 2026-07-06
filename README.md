@@ -30,6 +30,7 @@ builds before installing the remaining requirements.
 ```text
 github_repo/
 |-- code/
+|   |-- edgellm_qwen.py
 |   |-- orin_task1_pipeline.py
 |   |-- orin_task2_pipeline.py
 |   |-- orin_measurements.py
@@ -43,6 +44,8 @@ github_repo/
 |   |-- MM-Food-100K_image_url_ingredients_cleaned_v1_mapped.json
 |   |-- MM-Food-100K_image_url_ingredients_oldcaptions_aligned_qwen5_from_rawcsv_aliasmapped.json
 |   `-- evaluation_data.json
+|-- reports/
+|   `-- quantized_qwen/
 |-- requirements.txt
 `-- README.md
 ```
@@ -102,8 +105,10 @@ Required committed metadata for MM-Food-100K:
 | File | Purpose |
 | --- | --- |
 | `dataset/MM-Food-100K/captions_cleaned.txt` | Cleaned Task 1 ingredient label vocabulary. |
+| `dataset/MM-Food-100K/images.txt` | 14,119-row Food100K image list used by the full quantized Qwen3-VL/EdgeLLM run. |
 | `dataset/MM-Food-100K/images_dishcovery_aligned_qwen3_counts.txt` | Food100K aligned Task 1 evaluation list. |
 | `dataset/MM-Food-100K/images_significant_subset_qwen3_350.txt` | 350-image Task 1 benchmark subset. |
+| `dataset/MM-Food-100K/image_ground_truth_rows.csv` | Food100K image-to-label row map for the 14,119-row full quantized Qwen3-VL/EdgeLLM run. |
 | `dataset/MM-Food-100K/image_ground_truth_rows_dishcovery_aligned_qwen3_counts.csv` | Food100K image-to-label row map for cleaned-label experiments. |
 | `dataset/MM-Food-100K/image_ground_truth_rows_oldcaptions_aligned_qwen5_from_rawcsv_aliasmapped.csv` | Food100K image-to-label row map for original-caption alignment. |
 
@@ -194,8 +199,10 @@ dataset/
 |   |-- raw/
 |   |-- images/
 |   |-- captions_cleaned.txt
+|   |-- images.txt
 |   |-- images_dishcovery_aligned_qwen3_counts.txt
 |   |-- images_significant_subset_qwen3_350.txt
+|   |-- image_ground_truth_rows.csv
 |   |-- image_ground_truth_rows_dishcovery_aligned_qwen3_counts.csv
 |   `-- image_ground_truth_rows_oldcaptions_aligned_qwen5_from_rawcsv_aliasmapped.csv
 |-- dishcovery/
@@ -214,10 +221,11 @@ dataset/
     `-- manifest.csv
 ```
 
-Generated embeddings and reports are not committed. They are recreated under
-`outputs/cache/` and `outputs/...` when scripts run. Do not commit downloaded
-image folders, Hugging Face snapshots, generated embeddings, prediction CSVs, or
-challenge submission files.
+Generated embeddings and routine run outputs are recreated under `outputs/cache/`
+and `outputs/...` when scripts run. Do not commit downloaded image folders,
+Hugging Face snapshots, generated embeddings, routine prediction CSVs, or
+challenge submission files. This branch intentionally commits only the curated
+quantized-Qwen comparison artifacts under `reports/quantized_qwen/`.
 
 ## 5. Task 1 Reproduction
 
@@ -248,6 +256,108 @@ python code/orin_task1_pipeline.py \
   --output-json outputs/task1_orin/food100k_350_skip_vlm.json \
   --predictions-csv outputs/task1_orin/food100k_350_skip_vlm_predictions.csv
 ```
+
+### 5.1 Quantized/Optimized Qwen3-VL With TensorRT EdgeLLM
+
+This branch adds an optional TensorRT EdgeLLM backend for the Task 1 Qwen3-VL
+scorer. The default backend is still Transformers; use `--vlm-backend edgellm`
+to select the optimized engine.
+
+The EdgeLLM helper expects, by default:
+
+```text
+../TensorRT-Edge-LLM/
+/home/danilopau/tensorrt-edgellm-workspace/Qwen3-VL-4B-Instruct/engines/llm/
+/home/danilopau/tensorrt-edgellm-workspace/Qwen3-VL-4B-Instruct/engines/visual/
+```
+
+Override these paths with `--edgellm-root`, `--edgellm-workspace`,
+`--edgellm-llm-engine-dir`, and `--edgellm-visual-engine-dir` if your engines
+are elsewhere.
+
+Optimized persistent EdgeLLM run, fixed top-20 candidates:
+
+```bash
+python code/orin_task1_pipeline.py \
+  --eval-samples 350 \
+  --eval-first \
+  --images-list dataset/MM-Food-100K/images_significant_subset_qwen3_350.txt \
+  --vlm-backend edgellm \
+  --edgellm-model-name Qwen3-VL-4B-Instruct \
+  --edgellm-runtime-mode persistent \
+  --edgellm-timeout-sec 300 \
+  --edgellm-startup-timeout-sec 300 \
+  --vlm-max-new-tokens 48 \
+  --skip-vlm-rel-gap-threshold 0.25 \
+  --measure \
+  --measure-power \
+  --w-config 50W \
+  --output-json outputs/task1_orin/edgellm_qwen3vl4b_persistent_skipvlm.json \
+  --predictions-csv outputs/task1_orin/edgellm_qwen3vl4b_persistent_skipvlm_predictions.csv
+```
+
+Larger-input EdgeLLM run with dynamic candidate lists:
+
+```bash
+python code/orin_task1_pipeline.py \
+  --eval-samples 350 \
+  --eval-first \
+  --images-list dataset/MM-Food-100K/images_significant_subset_qwen3_350.txt \
+  --vlm-backend edgellm \
+  --edgellm-model-name Qwen3-VL-4B-Instruct \
+  --edgellm-runtime-mode persistent \
+  --edgellm-llm-engine-profile max-input-4096 \
+  --edgellm-timeout-sec 300 \
+  --edgellm-startup-timeout-sec 300 \
+  --candidate-list-mode dynamic_relative_delta \
+  --dynamic-candidate-relative-delta 0.5 \
+  --dynamic-candidate-min-k 12 \
+  --dynamic-candidate-max-k 150 \
+  --vlm-max-new-tokens 48 \
+  --skip-vlm-rel-gap-threshold 0.25 \
+  --measure \
+  --measure-power \
+  --w-config 50W \
+  --output-json outputs/task1_orin/edgellm_qwen3vl4b_kv4096_350.json \
+  --predictions-csv outputs/task1_orin/edgellm_qwen3vl4b_kv4096_350_predictions.csv
+```
+
+Full 14,119-row persistent EdgeLLM run summarized in the committed report:
+
+```bash
+python code/orin_task1_pipeline.py \
+  --eval-samples 14119 \
+  --eval-first \
+  --images-list dataset/MM-Food-100K/images.txt \
+  --image-ground-truth-map dataset/MM-Food-100K/image_ground_truth_rows.csv \
+  --vlm-backend edgellm \
+  --edgellm-model-name Qwen3-VL-4B-Instruct \
+  --edgellm-runtime-mode persistent \
+  --edgellm-timeout-sec 300 \
+  --edgellm-startup-timeout-sec 300 \
+  --vlm-max-new-tokens 48 \
+  --skip-vlm-rel-gap-threshold 0.25 \
+  --measure \
+  --measure-power \
+  --w-config 50W \
+  --output-json outputs/task1_orin/edgellm_qwen3vl4b_persistent_full.json \
+  --predictions-csv outputs/task1_orin/edgellm_qwen3vl4b_persistent_full_predictions.csv
+```
+
+Curated quantized-Qwen results are committed under `reports/quantized_qwen/`.
+The detailed full-dataset comparison is:
+
+```text
+reports/quantized_qwen/task1_qwen3vl_full_persistent/qwen3vl_default_vs_edgellm_full_dataset_report.md
+```
+
+Selected 350-image results:
+
+| Run | F1 | Avg latency | P95 latency | Energy/image |
+| --- | ---: | ---: | ---: | ---: |
+| Transformers Qwen3-VL-4B, fixed top-20 | 0.680950 | 1.985 s | 4.290 s | 27.509 J |
+| EdgeLLM Qwen3-VL-4B, fixed top-20 | 0.672150 | 0.913 s | 1.772 s | 16.208 J |
+| EdgeLLM Qwen3-VL-4B, max-input-4096 dynamic candidates | 0.686275 | 1.010 s | 2.120 s | 18.360 J |
 
 Dishcovery Task 1 test inference:
 
