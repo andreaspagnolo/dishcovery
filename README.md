@@ -31,6 +31,7 @@ builds before installing the remaining requirements.
 github_repo/
 |-- code/
 |   |-- edgellm_qwen.py
+|   |-- quantization/
 |   |-- orin_task1_pipeline.py
 |   |-- orin_task2_pipeline.py
 |   |-- orin_measurements.py
@@ -376,6 +377,114 @@ python code/orin_task1_pipeline.py \
 
 The inference-only CSV contains `row_id` and `class_ids`, so it can be passed
 directly to `code/build_dishcovery_submission.py`.
+
+### 5.2 SigLIP2 and Qwen3-VL Reranker Quantization Attempts
+
+This branch also adds reproducible helpers for the two remaining model
+components:
+
+```text
+code/quantization/build_siglip2_visual_engines.py
+code/quantization/try_reranker_edgellm_quantization.py
+```
+
+Generated model artifacts are intentionally stored outside the git repository:
+
+```text
+/home/danilopau/models_quant/siglip2_visual/
+/home/danilopau/tensorrt-edgellm-workspace/Qwen3-VL-Reranker-2B/
+```
+
+SigLIP2 visual encoder result on the Jetson Orin:
+
+| Artifact | Status |
+| --- | --- |
+| `visual_fp16.engine` | Built successfully with TensorRT FP16. |
+| `bench_visual_fp16.log` | Mean batch-1 latency: 143.474 ms, throughput: 6.976 qps on random input. |
+| `visual_int8_matmul_qdq_8calib_minmax.engine` | Built successfully from calibrated MatMul-only INT8 QDQ ONNX with FP16 fallback. |
+| `bench_visual_int8_matmul_qdq_8calib_minmax.log` | Mean batch-1 latency: 112.126 ms, throughput: 8.884 qps on random input. |
+| `visual_int8_mixed_qdq_8calib_minmax.onnx` | Generated with Conv+MatMul QDQ, but TensorRT rejected the Conv bias `DequantizeLinear` pattern. |
+| `visual_int4_ffn_qdq.onnx` | Generated, but TensorRT rejected symmetric QDQ scales. |
+| `visual_int4_ffn_asym_qdq.onnx` | Generated, but TensorRT rejected the INT4 initializer import. |
+| `visual_int4_*.engine` | Not built. Use the FP16 TensorRT engine or the PyTorch/ONNX fallback. |
+
+Run or reproduce the SigLIP2 build:
+
+```bash
+/home/danilopau/models_quant/onnx_tools_env/bin/python \
+  code/quantization/build_siglip2_visual_engines.py \
+  --siglip-onnx /home/danilopau/Desktop/andrea_dishcovery_demo/food100k_orin/models/onnx/ViT-gopt-16-SigLIP2-384-ONNX/visual.onnx \
+  --output-dir /home/danilopau/models_quant/siglip2_visual \
+  --trtexec /usr/src/tensorrt/bin/trtexec
+```
+
+Run only the successful INT8 MatMul QDQ experiment:
+
+```bash
+/home/danilopau/miniconda3/envs/dishcovery_andrea/bin/python \
+  code/quantization/build_siglip2_visual_engines.py \
+  --siglip-onnx /home/danilopau/Desktop/andrea_dishcovery_demo/food100k_orin/models/onnx/ViT-gopt-16-SigLIP2-384-ONNX/visual.onnx \
+  --output-dir /home/danilopau/models_quant/siglip2_visual \
+  --trtexec /usr/src/tensorrt/bin/trtexec \
+  --skip-fp16 \
+  --skip-int4 \
+  --build-int8-qdq \
+  --int8-calibration-images 8 \
+  --int8-calibration-method minmax \
+  --int8-op-types MatMul
+```
+
+The INT8 result above is a buildability/latency artifact calibrated with only
+8 images. Validate task-level SigLIP candidate recall before using it as a paper
+result.
+
+The Task 1 and Task 2 pipelines now expose a SigLIP backend switch:
+
+```bash
+--siglip-backend pytorch      # default and safest
+--siglip-backend onnxruntime
+--siglip-backend tensorrt
+--siglip-onnx-dir /path/to/ViT-gopt-16-SigLIP2-384-ONNX
+--siglip-trt-cache-dir /path/to/trt_cache
+```
+
+The `tensorrt` backend uses ONNX Runtime TensorRT EP if that provider is
+available in the Python environment. The separately built `visual_fp16.engine`
+is recorded as a deployable TensorRT artifact, but the pipeline remains on the
+safe PyTorch backend by default.
+
+Qwen3-VL-Reranker-2B EdgeLLM result on the Jetson Orin:
+
+| Artifact | Status |
+| --- | --- |
+| `quantized_int4_awq/` | Created successfully. |
+| `onnx/llm/` and `onnx/visual/` | Exported successfully. |
+| `engine/llm/llm.engine` | Built successfully, 780 MB. |
+| `engine/visual/visual/visual.engine` | Built successfully, 789 MB. |
+| `engine/llm/external_int4_ffn_weights.safetensors` | Built successfully, 520 MB. |
+
+Run or reproduce the reranker build:
+
+```bash
+/home/danilopau/miniconda3/envs/dishcovery_andrea/bin/python \
+  code/quantization/try_reranker_edgellm_quantization.py \
+  --edge-llm-repo /home/danilopau/Desktop/andrea_dishcovery_demo/TensorRT-Edge-LLM \
+  --workspace-dir /home/danilopau/tensorrt-edgellm-workspace \
+  --model-id Qwen/Qwen3-VL-Reranker-2B \
+  --model-name Qwen3-VL-Reranker-2B \
+  --skip-download \
+  --python /home/danilopau/miniconda3/envs/dishcovery_andrea/bin/python
+```
+
+The summary file is:
+
+```text
+/home/danilopau/tensorrt-edgellm-workspace/Qwen3-VL-Reranker-2B/edgellm_quantization_summary.json
+```
+
+Do not replace the Task 2 PyTorch/Transformers reranker with the TensorRT
+reranker engines until the reranker scoring semantics are validated on the same
+image-caption pairs used by the paper.
 
 ## 6. Task 2 Reproduction
 

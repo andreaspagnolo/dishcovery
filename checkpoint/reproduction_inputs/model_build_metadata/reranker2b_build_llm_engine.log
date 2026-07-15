@@ -1,0 +1,1399 @@
+[12:51:46.961] [INFO] [trtUtils.h:63:loadEdgellmPluginLib] EDGELLM_PLUGIN_PATH: /home/danilopau/Desktop/andrea_dishcovery_demo/TensorRT-Edge-LLM/build/libNvInfer_edgellm_plugin.so
+[12:51:47.099] [INFO] [TensorRT] [MemUsageChange] Init CUDA: CPU +13, GPU +0, now: CPU 31, GPU 12524 (MiB)
+[12:51:49.303] [INFO] [TensorRT] [MemUsageChange] Init builder kernel library: CPU +927, GPU +750, now: CPU 1001, GPU 13319 (MiB)
+[12:51:49.310] [INFO] [llmBuilder.cpp:128:build] Parsing ONNX model: /home/danilopau/tensorrt-edgellm-workspace/Qwen3-VL-Reranker-2B/onnx/llm/model.onnx
+[12:51:49.335] [INFO] [TensorRT] ----------------------------------------------------------------
+[12:51:49.335] [INFO] [TensorRT] Input filename:   /home/danilopau/tensorrt-edgellm-workspace/Qwen3-VL-Reranker-2B/onnx/llm/model.onnx
+[12:51:49.335] [INFO] [TensorRT] ONNX IR version:  0.0.10
+[12:51:49.335] [INFO] [TensorRT] Opset version:    24
+[12:51:49.335] [INFO] [TensorRT] Producer name:    pytorch
+[12:51:49.335] [INFO] [TensorRT] Producer version: 2.8.0
+[12:51:49.335] [INFO] [TensorRT] Domain:           
+[12:51:49.335] [INFO] [TensorRT] Model version:    0
+[12:51:49.335] [INFO] [TensorRT] Doc string:       
+[12:51:49.335] [INFO] [TensorRT] ----------------------------------------------------------------
+[12:51:49.336] [WARNING] [TensorRT] ModelImporter.cpp:420: Make sure input last_token_ids has Int64 binding.
+[12:51:49.863] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.866] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.866] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.866] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.866] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.866] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.866] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.866] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.866] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.867] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.867] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.867] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.868] [INFO] [TensorRT] No checker registered for op: AttentionPlugin. Attempting to check as plugin.
+[12:51:49.868] [INFO] [TensorRT] No importer registered for op: AttentionPlugin. Attempting to import as plugin.
+[12:51:49.868] [INFO] [TensorRT] Searching for plugin: AttentionPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.879] [INFO] [TensorRT] Successfully created plugin: AttentionPlugin
+[12:51:49.880] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.880] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.880] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.880] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.881] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.881] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.881] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.881] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.881] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.881] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.881] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.881] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.881] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.882] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.882] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.882] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.882] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.882] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.882] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.883] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.883] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.883] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.883] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.883] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.883] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.883] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.883] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.883] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.884] [INFO] [TensorRT] No checker registered for op: AttentionPlugin. Attempting to check as plugin.
+[12:51:49.885] [INFO] [TensorRT] No importer registered for op: AttentionPlugin. Attempting to import as plugin.
+[12:51:49.885] [INFO] [TensorRT] Searching for plugin: AttentionPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.885] [INFO] [TensorRT] Successfully created plugin: AttentionPlugin
+[12:51:49.885] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.885] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.885] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.885] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.886] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.886] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.886] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.886] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.886] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.886] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.886] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.886] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.886] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.887] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.887] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.887] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.887] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.887] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.887] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.887] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.888] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.888] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.888] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.888] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.888] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.888] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.888] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.888] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.889] [INFO] [TensorRT] No checker registered for op: AttentionPlugin. Attempting to check as plugin.
+[12:51:49.889] [INFO] [TensorRT] No importer registered for op: AttentionPlugin. Attempting to import as plugin.
+[12:51:49.890] [INFO] [TensorRT] Searching for plugin: AttentionPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.890] [INFO] [TensorRT] Successfully created plugin: AttentionPlugin
+[12:51:49.890] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.890] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.890] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.890] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.891] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.891] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.891] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.891] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.891] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.891] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.891] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.891] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.891] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.891] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.892] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.892] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.892] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.892] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.892] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.893] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.893] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.893] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.893] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.893] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.893] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.893] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.893] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.893] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.895] [INFO] [TensorRT] No checker registered for op: AttentionPlugin. Attempting to check as plugin.
+[12:51:49.895] [INFO] [TensorRT] No importer registered for op: AttentionPlugin. Attempting to import as plugin.
+[12:51:49.895] [INFO] [TensorRT] Searching for plugin: AttentionPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.895] [INFO] [TensorRT] Successfully created plugin: AttentionPlugin
+[12:51:49.895] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.895] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.895] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.895] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.896] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.896] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.896] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.896] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.896] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.896] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.896] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.896] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.896] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.897] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.897] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.897] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.897] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.897] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.897] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.897] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.898] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.898] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.898] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.898] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.898] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.898] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.898] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.898] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.899] [INFO] [TensorRT] No checker registered for op: AttentionPlugin. Attempting to check as plugin.
+[12:51:49.899] [INFO] [TensorRT] No importer registered for op: AttentionPlugin. Attempting to import as plugin.
+[12:51:49.899] [INFO] [TensorRT] Searching for plugin: AttentionPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.900] [INFO] [TensorRT] Successfully created plugin: AttentionPlugin
+[12:51:49.900] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.900] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.900] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.900] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.901] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.901] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.901] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.901] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.901] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.901] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.901] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.901] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.901] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.901] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.901] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.902] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.902] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.902] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.902] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.902] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.903] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.903] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.903] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.903] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.903] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.903] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.903] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.903] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.905] [INFO] [TensorRT] No checker registered for op: AttentionPlugin. Attempting to check as plugin.
+[12:51:49.905] [INFO] [TensorRT] No importer registered for op: AttentionPlugin. Attempting to import as plugin.
+[12:51:49.905] [INFO] [TensorRT] Searching for plugin: AttentionPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.905] [INFO] [TensorRT] Successfully created plugin: AttentionPlugin
+[12:51:49.905] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.905] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.905] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.905] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.906] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.906] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.906] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.906] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.906] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.906] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.906] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.906] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.907] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.907] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.907] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.907] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.907] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.908] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.908] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.908] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.908] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.908] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.908] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.908] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.908] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.908] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.908] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.908] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.910] [INFO] [TensorRT] No checker registered for op: AttentionPlugin. Attempting to check as plugin.
+[12:51:49.910] [INFO] [TensorRT] No importer registered for op: AttentionPlugin. Attempting to import as plugin.
+[12:51:49.910] [INFO] [TensorRT] Searching for plugin: AttentionPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.910] [INFO] [TensorRT] Successfully created plugin: AttentionPlugin
+[12:51:49.910] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.910] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.910] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.910] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.911] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.911] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.911] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.911] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.911] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.911] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.911] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.911] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.912] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.912] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.912] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.912] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.913] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.913] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.913] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.913] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.913] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.913] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.913] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.913] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.913] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.913] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.913] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.913] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.915] [INFO] [TensorRT] No checker registered for op: AttentionPlugin. Attempting to check as plugin.
+[12:51:49.915] [INFO] [TensorRT] No importer registered for op: AttentionPlugin. Attempting to import as plugin.
+[12:51:49.915] [INFO] [TensorRT] Searching for plugin: AttentionPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.915] [INFO] [TensorRT] Successfully created plugin: AttentionPlugin
+[12:51:49.915] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.915] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.915] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.915] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.916] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.916] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.916] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.916] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.916] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.916] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.916] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.917] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.917] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.917] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.917] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.917] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.918] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.918] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.918] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.918] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.918] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.918] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.918] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.918] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.918] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.918] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.918] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.918] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.920] [INFO] [TensorRT] No checker registered for op: AttentionPlugin. Attempting to check as plugin.
+[12:51:49.920] [INFO] [TensorRT] No importer registered for op: AttentionPlugin. Attempting to import as plugin.
+[12:51:49.920] [INFO] [TensorRT] Searching for plugin: AttentionPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.920] [INFO] [TensorRT] Successfully created plugin: AttentionPlugin
+[12:51:49.920] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.920] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.920] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.920] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.921] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.921] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.921] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.921] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.921] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.922] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.922] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.922] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.922] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.922] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.922] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.922] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.923] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.923] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.923] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.923] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.923] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.923] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.923] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.923] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.923] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.923] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.923] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.923] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.925] [INFO] [TensorRT] No checker registered for op: AttentionPlugin. Attempting to check as plugin.
+[12:51:49.925] [INFO] [TensorRT] No importer registered for op: AttentionPlugin. Attempting to import as plugin.
+[12:51:49.925] [INFO] [TensorRT] Searching for plugin: AttentionPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.925] [INFO] [TensorRT] Successfully created plugin: AttentionPlugin
+[12:51:49.925] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.925] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.925] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.925] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.926] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.926] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.926] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.926] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.926] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.926] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.926] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.926] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.927] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.927] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.927] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.927] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.927] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.927] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.927] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.927] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.928] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.928] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.928] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.928] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.928] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.928] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.928] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.928] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.929] [INFO] [TensorRT] No checker registered for op: AttentionPlugin. Attempting to check as plugin.
+[12:51:49.929] [INFO] [TensorRT] No importer registered for op: AttentionPlugin. Attempting to import as plugin.
+[12:51:49.929] [INFO] [TensorRT] Searching for plugin: AttentionPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.930] [INFO] [TensorRT] Successfully created plugin: AttentionPlugin
+[12:51:49.930] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.930] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.930] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.930] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.931] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.931] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.931] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.931] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.931] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.931] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.931] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.931] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.931] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.931] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.931] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.931] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.932] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.932] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.932] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.932] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.933] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.933] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.933] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.933] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.933] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.933] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.933] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.933] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.934] [INFO] [TensorRT] No checker registered for op: AttentionPlugin. Attempting to check as plugin.
+[12:51:49.934] [INFO] [TensorRT] No importer registered for op: AttentionPlugin. Attempting to import as plugin.
+[12:51:49.935] [INFO] [TensorRT] Searching for plugin: AttentionPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.935] [INFO] [TensorRT] Successfully created plugin: AttentionPlugin
+[12:51:49.935] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.935] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.935] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.935] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.936] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.936] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.936] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.936] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.936] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.936] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.936] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.936] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.936] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.936] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.936] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.936] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.937] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.937] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.937] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.937] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.937] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.938] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.938] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.938] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.938] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.938] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.938] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.938] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.939] [INFO] [TensorRT] No checker registered for op: AttentionPlugin. Attempting to check as plugin.
+[12:51:49.939] [INFO] [TensorRT] No importer registered for op: AttentionPlugin. Attempting to import as plugin.
+[12:51:49.939] [INFO] [TensorRT] Searching for plugin: AttentionPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.939] [INFO] [TensorRT] Successfully created plugin: AttentionPlugin
+[12:51:49.940] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.940] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.940] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.940] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.941] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.941] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.941] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.941] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.941] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.941] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.941] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.941] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.941] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.941] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.941] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.941] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.942] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.942] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.942] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.942] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.942] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.943] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.943] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.943] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.943] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.943] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.943] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.943] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.944] [INFO] [TensorRT] No checker registered for op: AttentionPlugin. Attempting to check as plugin.
+[12:51:49.944] [INFO] [TensorRT] No importer registered for op: AttentionPlugin. Attempting to import as plugin.
+[12:51:49.944] [INFO] [TensorRT] Searching for plugin: AttentionPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.944] [INFO] [TensorRT] Successfully created plugin: AttentionPlugin
+[12:51:49.945] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.945] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.945] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.945] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.946] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.946] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.946] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.946] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.946] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.946] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.946] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.946] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.946] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.946] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.946] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.946] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.947] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.947] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.947] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.947] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.947] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.947] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.948] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.948] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.948] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.948] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.948] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.948] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.949] [INFO] [TensorRT] No checker registered for op: AttentionPlugin. Attempting to check as plugin.
+[12:51:49.949] [INFO] [TensorRT] No importer registered for op: AttentionPlugin. Attempting to import as plugin.
+[12:51:49.949] [INFO] [TensorRT] Searching for plugin: AttentionPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.949] [INFO] [TensorRT] Successfully created plugin: AttentionPlugin
+[12:51:49.950] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.950] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.950] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.950] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.951] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.951] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.951] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.951] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.951] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.951] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.951] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.951] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.951] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.951] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.951] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.951] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.952] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.952] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.952] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.952] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.952] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.952] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.952] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.953] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.953] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.953] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.953] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.953] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.954] [INFO] [TensorRT] No checker registered for op: AttentionPlugin. Attempting to check as plugin.
+[12:51:49.954] [INFO] [TensorRT] No importer registered for op: AttentionPlugin. Attempting to import as plugin.
+[12:51:49.954] [INFO] [TensorRT] Searching for plugin: AttentionPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.954] [INFO] [TensorRT] Successfully created plugin: AttentionPlugin
+[12:51:49.955] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.955] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.955] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.955] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.956] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.956] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.956] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.956] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.956] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.956] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.956] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.956] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.956] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.956] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.956] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.956] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.957] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.957] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.957] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.957] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.957] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.957] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.957] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.958] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.958] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.958] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.958] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.958] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.959] [INFO] [TensorRT] No checker registered for op: AttentionPlugin. Attempting to check as plugin.
+[12:51:49.959] [INFO] [TensorRT] No importer registered for op: AttentionPlugin. Attempting to import as plugin.
+[12:51:49.959] [INFO] [TensorRT] Searching for plugin: AttentionPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.959] [INFO] [TensorRT] Successfully created plugin: AttentionPlugin
+[12:51:49.960] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.960] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.960] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.960] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.961] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.961] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.961] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.961] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.961] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.961] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.961] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.961] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.961] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.961] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.961] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.961] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.962] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.962] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.962] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.962] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.963] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.963] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.963] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.963] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.963] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.963] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.963] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.963] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.964] [INFO] [TensorRT] No checker registered for op: AttentionPlugin. Attempting to check as plugin.
+[12:51:49.964] [INFO] [TensorRT] No importer registered for op: AttentionPlugin. Attempting to import as plugin.
+[12:51:49.964] [INFO] [TensorRT] Searching for plugin: AttentionPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.964] [INFO] [TensorRT] Successfully created plugin: AttentionPlugin
+[12:51:49.965] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.965] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.965] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.965] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.966] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.966] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.966] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.966] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.966] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.966] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.966] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.966] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.966] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.967] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.967] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.967] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.967] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.967] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.967] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.968] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.968] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.968] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.968] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.968] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.968] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.968] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.968] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.968] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.970] [INFO] [TensorRT] No checker registered for op: AttentionPlugin. Attempting to check as plugin.
+[12:51:49.970] [INFO] [TensorRT] No importer registered for op: AttentionPlugin. Attempting to import as plugin.
+[12:51:49.970] [INFO] [TensorRT] Searching for plugin: AttentionPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.970] [INFO] [TensorRT] Successfully created plugin: AttentionPlugin
+[12:51:49.970] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.970] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.970] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.970] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.971] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.971] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.971] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.971] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.971] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.971] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.971] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.971] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.972] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.972] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.972] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.972] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.973] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.973] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.973] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.973] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.973] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.973] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.973] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.973] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.973] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.973] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.973] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.973] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.975] [INFO] [TensorRT] No checker registered for op: AttentionPlugin. Attempting to check as plugin.
+[12:51:49.975] [INFO] [TensorRT] No importer registered for op: AttentionPlugin. Attempting to import as plugin.
+[12:51:49.975] [INFO] [TensorRT] Searching for plugin: AttentionPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.975] [INFO] [TensorRT] Successfully created plugin: AttentionPlugin
+[12:51:49.975] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.975] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.975] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.975] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.976] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.976] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.976] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.976] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.977] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.977] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.977] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.977] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.977] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.977] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.977] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.977] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.978] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.978] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.978] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.978] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.978] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.978] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.978] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.978] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.978] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.979] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.979] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.979] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.980] [INFO] [TensorRT] No checker registered for op: AttentionPlugin. Attempting to check as plugin.
+[12:51:49.980] [INFO] [TensorRT] No importer registered for op: AttentionPlugin. Attempting to import as plugin.
+[12:51:49.980] [INFO] [TensorRT] Searching for plugin: AttentionPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.980] [INFO] [TensorRT] Successfully created plugin: AttentionPlugin
+[12:51:49.980] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.980] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.981] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.981] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.981] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.981] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.981] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.982] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.982] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.982] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.982] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.982] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.982] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.982] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.982] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.982] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.983] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.983] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.983] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.983] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.983] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.983] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.983] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.983] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.984] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.984] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.984] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.984] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.986] [INFO] [TensorRT] No checker registered for op: AttentionPlugin. Attempting to check as plugin.
+[12:51:49.986] [INFO] [TensorRT] No importer registered for op: AttentionPlugin. Attempting to import as plugin.
+[12:51:49.986] [INFO] [TensorRT] Searching for plugin: AttentionPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.986] [INFO] [TensorRT] Successfully created plugin: AttentionPlugin
+[12:51:49.986] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.986] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.986] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.987] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.987] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.987] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.987] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.987] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.988] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.988] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.988] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.988] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.988] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.988] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.988] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.988] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.989] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.989] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.989] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.989] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.989] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.989] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.989] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.989] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.990] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.990] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.990] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.990] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.991] [INFO] [TensorRT] No checker registered for op: AttentionPlugin. Attempting to check as plugin.
+[12:51:49.991] [INFO] [TensorRT] No importer registered for op: AttentionPlugin. Attempting to import as plugin.
+[12:51:49.991] [INFO] [TensorRT] Searching for plugin: AttentionPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.991] [INFO] [TensorRT] Successfully created plugin: AttentionPlugin
+[12:51:49.991] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.992] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.992] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.992] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.992] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.992] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.992] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.993] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.993] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.993] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.993] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.993] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.993] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.993] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.993] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.993] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.994] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.994] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.994] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.994] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.994] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.994] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.994] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.994] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.995] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.995] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.995] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.995] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.997] [INFO] [TensorRT] No checker registered for op: AttentionPlugin. Attempting to check as plugin.
+[12:51:49.997] [INFO] [TensorRT] No importer registered for op: AttentionPlugin. Attempting to import as plugin.
+[12:51:49.997] [INFO] [TensorRT] Searching for plugin: AttentionPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.997] [INFO] [TensorRT] Successfully created plugin: AttentionPlugin
+[12:51:49.997] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.998] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.998] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.998] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.998] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.998] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.998] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.999] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.999] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.999] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.999] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.999] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:49.999] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:49.999] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:49.999] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:49.999] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:50.000] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:50.000] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:50.000] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:50.000] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:50.000] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:50.000] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:50.000] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:50.000] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:50.001] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:50.001] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:50.001] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:50.001] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:50.002] [INFO] [TensorRT] No checker registered for op: AttentionPlugin. Attempting to check as plugin.
+[12:51:50.002] [INFO] [TensorRT] No importer registered for op: AttentionPlugin. Attempting to import as plugin.
+[12:51:50.002] [INFO] [TensorRT] Searching for plugin: AttentionPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:50.002] [INFO] [TensorRT] Successfully created plugin: AttentionPlugin
+[12:51:50.003] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:50.003] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:50.003] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:50.003] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:50.004] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:50.004] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:50.004] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:50.004] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:50.004] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:50.004] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:50.004] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:50.004] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:50.004] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:50.004] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:50.004] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:50.004] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:50.005] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:50.005] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:50.005] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:50.005] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:50.005] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:50.006] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:50.006] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:50.006] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:50.006] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:50.006] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:50.006] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:50.006] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:50.007] [INFO] [TensorRT] No checker registered for op: AttentionPlugin. Attempting to check as plugin.
+[12:51:50.007] [INFO] [TensorRT] No importer registered for op: AttentionPlugin. Attempting to import as plugin.
+[12:51:50.007] [INFO] [TensorRT] Searching for plugin: AttentionPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:50.008] [INFO] [TensorRT] Successfully created plugin: AttentionPlugin
+[12:51:50.008] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:50.008] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:50.008] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:50.008] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:50.009] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:50.009] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:50.009] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:50.009] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:50.009] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:50.009] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:50.009] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:50.010] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:50.010] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:50.010] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:50.010] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:50.010] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:50.011] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:50.011] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:50.011] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:50.011] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:50.011] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:50.011] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:50.011] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:50.011] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:50.011] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:50.011] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:50.011] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:50.011] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:50.013] [INFO] [TensorRT] No checker registered for op: AttentionPlugin. Attempting to check as plugin.
+[12:51:50.013] [INFO] [TensorRT] No importer registered for op: AttentionPlugin. Attempting to import as plugin.
+[12:51:50.013] [INFO] [TensorRT] Searching for plugin: AttentionPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:50.013] [INFO] [TensorRT] Successfully created plugin: AttentionPlugin
+[12:51:50.013] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:50.013] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:50.013] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:50.013] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:50.014] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:50.014] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:50.014] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:50.014] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:50.015] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:50.015] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:50.015] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:50.015] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:50.015] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:50.015] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:50.015] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:50.015] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:50.016] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:50.016] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:50.016] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:50.016] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:50.016] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:50.016] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:50.016] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:50.016] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:50.017] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:50.017] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:50.017] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:50.017] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:50.018] [INFO] [TensorRT] No checker registered for op: AttentionPlugin. Attempting to check as plugin.
+[12:51:50.018] [INFO] [TensorRT] No importer registered for op: AttentionPlugin. Attempting to import as plugin.
+[12:51:50.018] [INFO] [TensorRT] Searching for plugin: AttentionPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:50.018] [INFO] [TensorRT] Successfully created plugin: AttentionPlugin
+[12:51:50.019] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:50.019] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:50.019] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:50.019] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:50.019] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:50.020] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:50.020] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:50.020] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:50.020] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:50.020] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:50.020] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:50.020] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:50.020] [INFO] [TensorRT] No checker registered for op: Int4GroupwiseGemmPlugin. Attempting to check as plugin.
+[12:51:50.020] [INFO] [TensorRT] No importer registered for op: Int4GroupwiseGemmPlugin. Attempting to import as plugin.
+[12:51:50.020] [INFO] [TensorRT] Searching for plugin: Int4GroupwiseGemmPlugin, plugin_version: 1, plugin_namespace: 
+[12:51:50.020] [INFO] [TensorRT] Successfully created plugin: Int4GroupwiseGemmPlugin
+[12:51:50.037] [INFO] [llmBuilder.cpp:542:setupDeepstackProfiles] Detected 3 deepstack embedding inputs
+[12:51:50.037] [INFO] [llmBuilder.cpp:548:setupDeepstackProfiles] Setting up optimization profile for deepstack_embeds_0
+[12:51:50.037] [INFO] [llmBuilder.cpp:548:setupDeepstackProfiles] Setting up optimization profile for deepstack_embeds_1
+[12:51:50.037] [INFO] [llmBuilder.cpp:548:setupDeepstackProfiles] Setting up optimization profile for deepstack_embeds_2
+[12:51:50.056] [WARNING] [TensorRT] DLA requests all profiles have same min, max, and opt value. All dla layers are falling back to GPU
+[12:51:50.374] [INFO] [TensorRT] Local timing cache in use. Profiling results in this builder pass will not be stored.
+[12:52:44.923] [INFO] [TensorRT] [GraphReduction] The approximate region cut reduction algorithm is called.
+[12:52:44.942] [INFO] [TensorRT] Detected 204 inputs and 29 output network tensors.
+[12:52:48.229] [INFO] [TensorRT] Total Host Persistent Memory: 103968
+[12:52:48.230] [INFO] [TensorRT] Total Device Persistent Memory: 0
+[12:52:48.230] [INFO] [TensorRT] Total Scratch Memory: 4200448
+[12:52:48.230] [INFO] [TensorRT] [BlockAssignment] Started assigning block shifts. This will take 619 steps to complete.
+[12:52:48.260] [INFO] [TensorRT] [BlockAssignment] Algorithm ShiftNTopDown took 29.8132ms to assign 10 blocks to 619 nodes requiring 26215936 bytes.
+[12:52:48.260] [INFO] [TensorRT] Total Activation Memory: 26215936
+[12:52:57.336] [INFO] [TensorRT] [GraphReduction] The approximate region cut reduction algorithm is called.
+[12:52:57.355] [INFO] [TensorRT] Detected 204 inputs and 29 output network tensors.
+[12:52:58.735] [INFO] [TensorRT] Total Host Persistent Memory: 103968
+[12:52:58.735] [INFO] [TensorRT] Total Device Persistent Memory: 0
+[12:52:58.735] [INFO] [TensorRT] Total Scratch Memory: 2097664
+[12:52:58.736] [INFO] [TensorRT] [BlockAssignment] Started assigning block shifts. This will take 619 steps to complete.
+[12:52:58.767] [INFO] [TensorRT] [BlockAssignment] Algorithm ShiftNTopDown took 31.3714ms to assign 10 blocks to 619 nodes requiring 2138112 bytes.
+[12:52:58.768] [INFO] [TensorRT] Total Activation Memory: 2138112
+[12:52:58.936] [INFO] [TensorRT] Total Weights Memory: 804778240
+[12:52:58.956] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.956] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.956] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.956] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.957] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.957] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.957] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.957] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.957] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.957] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.957] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.957] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.957] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.957] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.957] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.957] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.957] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.957] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.957] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.957] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.957] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.957] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.957] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.957] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.957] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.957] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.957] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.957] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.957] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.957] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.957] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.957] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.957] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.957] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.957] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.957] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.957] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.957] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.957] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.957] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.957] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.957] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.957] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.957] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.957] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.957] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.957] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.957] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.957] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.957] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.957] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.957] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.957] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.957] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.957] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.957] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.957] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.957] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.957] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.957] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.957] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.957] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.957] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.957] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.957] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.957] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.957] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.957] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.957] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.957] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.957] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.957] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.957] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.957] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.957] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.957] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.957] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.957] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.957] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.957] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.957] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.957] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.957] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.957] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.957] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.957] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.957] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.957] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.957] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.957] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.957] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.957] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.957] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.957] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.957] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.957] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.957] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.957] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.957] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.957] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.957] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.957] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.957] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.957] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.957] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.957] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.957] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.957] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.957] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.957] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.957] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.957] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.957] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.957] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.957] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.958] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.958] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.958] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.958] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.958] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.958] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.958] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.958] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.958] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.958] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.958] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.958] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.958] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.958] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.958] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.958] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.958] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.958] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.958] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.958] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.958] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.958] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.958] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.958] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.958] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.958] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.958] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.958] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.958] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.958] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.958] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.958] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.958] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.958] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.958] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.958] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.958] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.958] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.958] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.958] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.958] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.958] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.958] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.958] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.958] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.958] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.958] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.958] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.958] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.958] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.958] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.958] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.958] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.958] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.958] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.958] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.958] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.958] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.958] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.958] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.958] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.958] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.958] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.958] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.958] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.958] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.958] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.958] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.958] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.958] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.958] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.958] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.958] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.958] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.958] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.958] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.958] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.958] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.958] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.958] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.958] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.958] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.958] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.958] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.958] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.958] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.958] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.958] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.958] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.958] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.958] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.958] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.958] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.958] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.958] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.958] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.958] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.958] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.958] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.958] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.958] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.958] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.958] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.958] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.958] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.958] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.958] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.958] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.959] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.959] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.959] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.959] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.959] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.959] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.959] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.959] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.959] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.959] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.959] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.959] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.959] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.959] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.959] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.959] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.959] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.959] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.959] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.959] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.959] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.959] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.959] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.959] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.959] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.959] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.959] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.959] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.959] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.959] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.959] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.959] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.959] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.959] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.959] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.959] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.959] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.959] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.959] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.959] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.959] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.959] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.959] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.959] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.959] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.959] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.959] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.959] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.959] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.959] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.959] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.959] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.959] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.959] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.959] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.959] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.959] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.959] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.959] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.959] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.959] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.959] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.959] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.959] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.959] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.959] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.959] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.959] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.959] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.959] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.959] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.959] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.959] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.959] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.959] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.959] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.959] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.959] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.959] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.959] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.959] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.959] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.959] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.959] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.959] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.959] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.959] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.959] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.959] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.959] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.959] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.959] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.959] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.959] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.959] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.959] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.959] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.959] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.959] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.959] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.959] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.959] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.959] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.959] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.959] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.959] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.959] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.959] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.959] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.959] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.959] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.960] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.960] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.960] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.960] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.960] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.960] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.960] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.960] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.960] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.960] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.960] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.960] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.960] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.960] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.960] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.960] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.960] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.960] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.960] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.960] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.960] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.960] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.960] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.960] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.960] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.960] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.960] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.960] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.960] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.960] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.960] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.960] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.960] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.960] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.960] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.960] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.960] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.960] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.960] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.960] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.960] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.960] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.960] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.960] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.960] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.960] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.960] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.960] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.960] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.960] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.960] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.960] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.960] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.960] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.960] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.960] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.960] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.960] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.960] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.960] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.960] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.960] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.960] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.960] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.960] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.960] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.960] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.960] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.960] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.960] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.960] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.960] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.960] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.960] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.960] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.960] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.960] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.960] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.960] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.960] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.960] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.960] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.960] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.960] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.960] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.960] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.960] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.960] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.960] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.960] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.960] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.960] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.960] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.960] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.960] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.960] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.960] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.960] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.960] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.960] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.960] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.960] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.960] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.960] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.960] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.960] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.960] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.960] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.960] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.960] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.961] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.961] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.961] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.961] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:52:58.961] [INFO] [TensorRT] Engine generation completed in 68.5878 seconds.
+[12:52:58.967] [INFO] [TensorRT] [MemUsageStats] Peak memory usage of TRT CPU/GPU memory allocators: CPU 2 MiB, GPU 849 MiB
+[12:52:59.276] [INFO] [TensorRT] [MemUsageStats] Peak memory usage during Engine building and serialization: CPU: 8352 MiB
+[12:53:00.228] [INFO] [builderUtils.cpp:328:buildAndSerializeEngine] Engine saved to /home/danilopau/tensorrt-edgellm-workspace/Qwen3-VL-Reranker-2B/engine/llm/llm.engine
+[12:53:00.231] [INFO] [llmBuilder.cpp:210:build] Detected 3 deepstack embedding inputs in network (Qwen3VL model)
+[12:53:00.232] [INFO] [llmBuilder.cpp:944:copyConfig] Copied config.json with builder config to /home/danilopau/tensorrt-edgellm-workspace/Qwen3-VL-Reranker-2B/engine/llm/config.json
+[12:53:00.233] [INFO] [fileUtils.cpp:48:copyFile] Successfully copied /home/danilopau/tensorrt-edgellm-workspace/Qwen3-VL-Reranker-2B/onnx/llm/tokenizer_config.json to /home/danilopau/tensorrt-edgellm-workspace/Qwen3-VL-Reranker-2B/engine/llm/tokenizer_config.json
+[12:53:00.233] [INFO] [llmBuilder.cpp:975:copyTokenizerFiles] Copied tokenizer file: tokenizer_config.json
+[12:53:00.245] [INFO] [fileUtils.cpp:48:copyFile] Successfully copied /home/danilopau/tensorrt-edgellm-workspace/Qwen3-VL-Reranker-2B/onnx/llm/tokenizer.json to /home/danilopau/tensorrt-edgellm-workspace/Qwen3-VL-Reranker-2B/engine/llm/tokenizer.json
+[12:53:00.245] [INFO] [llmBuilder.cpp:975:copyTokenizerFiles] Copied tokenizer file: tokenizer.json
+[12:53:00.245] [INFO] [fileUtils.cpp:48:copyFile] Successfully copied /home/danilopau/tensorrt-edgellm-workspace/Qwen3-VL-Reranker-2B/onnx/llm/processed_chat_template.json to /home/danilopau/tensorrt-edgellm-workspace/Qwen3-VL-Reranker-2B/engine/llm/processed_chat_template.json
+[12:53:00.245] [INFO] [llmBuilder.cpp:975:copyTokenizerFiles] Copied tokenizer file: processed_chat_template.json
+[12:53:00.897] [INFO] [fileUtils.cpp:48:copyFile] Successfully copied /home/danilopau/tensorrt-edgellm-workspace/Qwen3-VL-Reranker-2B/onnx/llm/embedding.safetensors to /home/danilopau/tensorrt-edgellm-workspace/Qwen3-VL-Reranker-2B/engine/llm/embedding.safetensors
+[12:53:00.897] [INFO] [llmBuilder.cpp:1129:copyEmbeddingFile] Copied embedding.safetensors to /home/danilopau/tensorrt-edgellm-workspace/Qwen3-VL-Reranker-2B/engine/llm/embedding.safetensors
+[12:53:01.465] [INFO] [fileUtils.cpp:48:copyFile] Successfully copied /home/danilopau/tensorrt-edgellm-workspace/Qwen3-VL-Reranker-2B/onnx/llm/external_int4_ffn_weights.safetensors to /home/danilopau/tensorrt-edgellm-workspace/Qwen3-VL-Reranker-2B/engine/llm/external_int4_ffn_weights.safetensors
+[12:53:01.465] [INFO] [llmBuilder.cpp:1169:copyExternalWeightFiles] Copied external weight file: external_int4_ffn_weights.safetensors -> external_int4_ffn_weights.safetensors
+[12:53:01.921] [INFO] [llm_build.cpp:246:main] LLM engine built successfully.

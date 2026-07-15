@@ -1,0 +1,156 @@
+[12:53:02.387] [INFO] [trtUtils.h:63:loadEdgellmPluginLib] EDGELLM_PLUGIN_PATH: /home/danilopau/Desktop/andrea_dishcovery_demo/TensorRT-Edge-LLM/build/libNvInfer_edgellm_plugin.so
+[12:53:02.392] [WARNING] [version.cpp:79:checkVersion] Model does not have edgellm_version. Current runtime version: 0.8.0
+[12:53:02.456] [INFO] [TensorRT] [MemUsageChange] Init CUDA: CPU +13, GPU +0, now: CPU 31, GPU 12526 (MiB)
+[12:53:04.658] [INFO] [TensorRT] [MemUsageChange] Init builder kernel library: CPU +927, GPU +751, now: CPU 1001, GPU 13321 (MiB)
+[libprotobuf WARNING google/protobuf/io/coded_stream.cc:604] Reading dangerously large protocol message.  If the message turns out to be larger than 2147483647 bytes, parsing will be halted for security reasons.  To increase the limit (or to disable these warnings), see CodedInputStream::SetTotalBytesLimit() in google/protobuf/io/coded_stream.h.
+[libprotobuf WARNING google/protobuf/io/coded_stream.cc:81] The total number of bytes read was 816696550
+[12:53:05.221] [INFO] [TensorRT] ----------------------------------------------------------------
+[12:53:05.221] [INFO] [TensorRT] Input filename:   /home/danilopau/tensorrt-edgellm-workspace/Qwen3-VL-Reranker-2B/onnx/visual/model.onnx
+[12:53:05.221] [INFO] [TensorRT] ONNX IR version:  0.0.10
+[12:53:05.221] [INFO] [TensorRT] Opset version:    24
+[12:53:05.221] [INFO] [TensorRT] Producer name:    pytorch
+[12:53:05.221] [INFO] [TensorRT] Producer version: 2.8.0
+[12:53:05.221] [INFO] [TensorRT] Domain:           
+[12:53:05.221] [INFO] [TensorRT] Model version:    0
+[12:53:05.221] [INFO] [TensorRT] Doc string:       
+[12:53:05.221] [INFO] [TensorRT] ----------------------------------------------------------------
+[12:53:05.222] [WARNING] [TensorRT] ModelImporter.cpp:420: Make sure input fast_pos_embed_idx has Int64 binding.
+[12:53:05.233] [INFO] [TensorRT] No checker registered for op: ViTAttentionPlugin. Attempting to check as plugin.
+[12:53:05.233] [INFO] [TensorRT] No importer registered for op: ViTAttentionPlugin. Attempting to import as plugin.
+[12:53:05.233] [INFO] [TensorRT] Searching for plugin: ViTAttentionPlugin, plugin_version: 1, plugin_namespace: 
+[12:53:05.236] [INFO] [TensorRT] Successfully created plugin: ViTAttentionPlugin
+[12:53:05.244] [INFO] [TensorRT] No checker registered for op: ViTAttentionPlugin. Attempting to check as plugin.
+[12:53:05.244] [INFO] [TensorRT] No importer registered for op: ViTAttentionPlugin. Attempting to import as plugin.
+[12:53:05.244] [INFO] [TensorRT] Searching for plugin: ViTAttentionPlugin, plugin_version: 1, plugin_namespace: 
+[12:53:05.244] [INFO] [TensorRT] Successfully created plugin: ViTAttentionPlugin
+[12:53:05.252] [INFO] [TensorRT] No checker registered for op: ViTAttentionPlugin. Attempting to check as plugin.
+[12:53:05.252] [INFO] [TensorRT] No importer registered for op: ViTAttentionPlugin. Attempting to import as plugin.
+[12:53:05.252] [INFO] [TensorRT] Searching for plugin: ViTAttentionPlugin, plugin_version: 1, plugin_namespace: 
+[12:53:05.252] [INFO] [TensorRT] Successfully created plugin: ViTAttentionPlugin
+[12:53:05.260] [INFO] [TensorRT] No checker registered for op: ViTAttentionPlugin. Attempting to check as plugin.
+[12:53:05.260] [INFO] [TensorRT] No importer registered for op: ViTAttentionPlugin. Attempting to import as plugin.
+[12:53:05.260] [INFO] [TensorRT] Searching for plugin: ViTAttentionPlugin, plugin_version: 1, plugin_namespace: 
+[12:53:05.260] [INFO] [TensorRT] Successfully created plugin: ViTAttentionPlugin
+[12:53:05.268] [INFO] [TensorRT] No checker registered for op: ViTAttentionPlugin. Attempting to check as plugin.
+[12:53:05.268] [INFO] [TensorRT] No importer registered for op: ViTAttentionPlugin. Attempting to import as plugin.
+[12:53:05.268] [INFO] [TensorRT] Searching for plugin: ViTAttentionPlugin, plugin_version: 1, plugin_namespace: 
+[12:53:05.268] [INFO] [TensorRT] Successfully created plugin: ViTAttentionPlugin
+[12:53:05.276] [INFO] [TensorRT] No checker registered for op: ViTAttentionPlugin. Attempting to check as plugin.
+[12:53:05.276] [INFO] [TensorRT] No importer registered for op: ViTAttentionPlugin. Attempting to import as plugin.
+[12:53:05.276] [INFO] [TensorRT] Searching for plugin: ViTAttentionPlugin, plugin_version: 1, plugin_namespace: 
+[12:53:05.277] [INFO] [TensorRT] Successfully created plugin: ViTAttentionPlugin
+[12:53:05.287] [INFO] [TensorRT] No checker registered for op: ViTAttentionPlugin. Attempting to check as plugin.
+[12:53:05.287] [INFO] [TensorRT] No importer registered for op: ViTAttentionPlugin. Attempting to import as plugin.
+[12:53:05.287] [INFO] [TensorRT] Searching for plugin: ViTAttentionPlugin, plugin_version: 1, plugin_namespace: 
+[12:53:05.287] [INFO] [TensorRT] Successfully created plugin: ViTAttentionPlugin
+[12:53:05.295] [INFO] [TensorRT] No checker registered for op: ViTAttentionPlugin. Attempting to check as plugin.
+[12:53:05.295] [INFO] [TensorRT] No importer registered for op: ViTAttentionPlugin. Attempting to import as plugin.
+[12:53:05.295] [INFO] [TensorRT] Searching for plugin: ViTAttentionPlugin, plugin_version: 1, plugin_namespace: 
+[12:53:05.295] [INFO] [TensorRT] Successfully created plugin: ViTAttentionPlugin
+[12:53:05.305] [INFO] [TensorRT] No checker registered for op: ViTAttentionPlugin. Attempting to check as plugin.
+[12:53:05.305] [INFO] [TensorRT] No importer registered for op: ViTAttentionPlugin. Attempting to import as plugin.
+[12:53:05.305] [INFO] [TensorRT] Searching for plugin: ViTAttentionPlugin, plugin_version: 1, plugin_namespace: 
+[12:53:05.305] [INFO] [TensorRT] Successfully created plugin: ViTAttentionPlugin
+[12:53:05.314] [INFO] [TensorRT] No checker registered for op: ViTAttentionPlugin. Attempting to check as plugin.
+[12:53:05.314] [INFO] [TensorRT] No importer registered for op: ViTAttentionPlugin. Attempting to import as plugin.
+[12:53:05.314] [INFO] [TensorRT] Searching for plugin: ViTAttentionPlugin, plugin_version: 1, plugin_namespace: 
+[12:53:05.314] [INFO] [TensorRT] Successfully created plugin: ViTAttentionPlugin
+[12:53:05.322] [INFO] [TensorRT] No checker registered for op: ViTAttentionPlugin. Attempting to check as plugin.
+[12:53:05.322] [INFO] [TensorRT] No importer registered for op: ViTAttentionPlugin. Attempting to import as plugin.
+[12:53:05.322] [INFO] [TensorRT] Searching for plugin: ViTAttentionPlugin, plugin_version: 1, plugin_namespace: 
+[12:53:05.322] [INFO] [TensorRT] Successfully created plugin: ViTAttentionPlugin
+[12:53:05.331] [INFO] [TensorRT] No checker registered for op: ViTAttentionPlugin. Attempting to check as plugin.
+[12:53:05.331] [INFO] [TensorRT] No importer registered for op: ViTAttentionPlugin. Attempting to import as plugin.
+[12:53:05.331] [INFO] [TensorRT] Searching for plugin: ViTAttentionPlugin, plugin_version: 1, plugin_namespace: 
+[12:53:05.331] [INFO] [TensorRT] Successfully created plugin: ViTAttentionPlugin
+[12:53:05.341] [INFO] [TensorRT] No checker registered for op: ViTAttentionPlugin. Attempting to check as plugin.
+[12:53:05.341] [INFO] [TensorRT] No importer registered for op: ViTAttentionPlugin. Attempting to import as plugin.
+[12:53:05.341] [INFO] [TensorRT] Searching for plugin: ViTAttentionPlugin, plugin_version: 1, plugin_namespace: 
+[12:53:05.342] [INFO] [TensorRT] Successfully created plugin: ViTAttentionPlugin
+[12:53:05.350] [INFO] [TensorRT] No checker registered for op: ViTAttentionPlugin. Attempting to check as plugin.
+[12:53:05.350] [INFO] [TensorRT] No importer registered for op: ViTAttentionPlugin. Attempting to import as plugin.
+[12:53:05.350] [INFO] [TensorRT] Searching for plugin: ViTAttentionPlugin, plugin_version: 1, plugin_namespace: 
+[12:53:05.350] [INFO] [TensorRT] Successfully created plugin: ViTAttentionPlugin
+[12:53:05.359] [INFO] [TensorRT] No checker registered for op: ViTAttentionPlugin. Attempting to check as plugin.
+[12:53:05.359] [INFO] [TensorRT] No importer registered for op: ViTAttentionPlugin. Attempting to import as plugin.
+[12:53:05.359] [INFO] [TensorRT] Searching for plugin: ViTAttentionPlugin, plugin_version: 1, plugin_namespace: 
+[12:53:05.359] [INFO] [TensorRT] Successfully created plugin: ViTAttentionPlugin
+[12:53:05.368] [INFO] [TensorRT] No checker registered for op: ViTAttentionPlugin. Attempting to check as plugin.
+[12:53:05.368] [INFO] [TensorRT] No importer registered for op: ViTAttentionPlugin. Attempting to import as plugin.
+[12:53:05.368] [INFO] [TensorRT] Searching for plugin: ViTAttentionPlugin, plugin_version: 1, plugin_namespace: 
+[12:53:05.368] [INFO] [TensorRT] Successfully created plugin: ViTAttentionPlugin
+[12:53:05.377] [INFO] [TensorRT] No checker registered for op: ViTAttentionPlugin. Attempting to check as plugin.
+[12:53:05.377] [INFO] [TensorRT] No importer registered for op: ViTAttentionPlugin. Attempting to import as plugin.
+[12:53:05.377] [INFO] [TensorRT] Searching for plugin: ViTAttentionPlugin, plugin_version: 1, plugin_namespace: 
+[12:53:05.377] [INFO] [TensorRT] Successfully created plugin: ViTAttentionPlugin
+[12:53:05.387] [INFO] [TensorRT] No checker registered for op: ViTAttentionPlugin. Attempting to check as plugin.
+[12:53:05.387] [INFO] [TensorRT] No importer registered for op: ViTAttentionPlugin. Attempting to import as plugin.
+[12:53:05.387] [INFO] [TensorRT] Searching for plugin: ViTAttentionPlugin, plugin_version: 1, plugin_namespace: 
+[12:53:05.387] [INFO] [TensorRT] Successfully created plugin: ViTAttentionPlugin
+[12:53:05.402] [INFO] [TensorRT] No checker registered for op: ViTAttentionPlugin. Attempting to check as plugin.
+[12:53:05.402] [INFO] [TensorRT] No importer registered for op: ViTAttentionPlugin. Attempting to import as plugin.
+[12:53:05.402] [INFO] [TensorRT] Searching for plugin: ViTAttentionPlugin, plugin_version: 1, plugin_namespace: 
+[12:53:05.402] [INFO] [TensorRT] Successfully created plugin: ViTAttentionPlugin
+[12:53:05.411] [INFO] [TensorRT] No checker registered for op: ViTAttentionPlugin. Attempting to check as plugin.
+[12:53:05.411] [INFO] [TensorRT] No importer registered for op: ViTAttentionPlugin. Attempting to import as plugin.
+[12:53:05.411] [INFO] [TensorRT] Searching for plugin: ViTAttentionPlugin, plugin_version: 1, plugin_namespace: 
+[12:53:05.411] [INFO] [TensorRT] Successfully created plugin: ViTAttentionPlugin
+[12:53:05.420] [INFO] [TensorRT] No checker registered for op: ViTAttentionPlugin. Attempting to check as plugin.
+[12:53:05.420] [INFO] [TensorRT] No importer registered for op: ViTAttentionPlugin. Attempting to import as plugin.
+[12:53:05.420] [INFO] [TensorRT] Searching for plugin: ViTAttentionPlugin, plugin_version: 1, plugin_namespace: 
+[12:53:05.420] [INFO] [TensorRT] Successfully created plugin: ViTAttentionPlugin
+[12:53:05.428] [INFO] [TensorRT] No checker registered for op: ViTAttentionPlugin. Attempting to check as plugin.
+[12:53:05.428] [INFO] [TensorRT] No importer registered for op: ViTAttentionPlugin. Attempting to import as plugin.
+[12:53:05.428] [INFO] [TensorRT] Searching for plugin: ViTAttentionPlugin, plugin_version: 1, plugin_namespace: 
+[12:53:05.429] [INFO] [TensorRT] Successfully created plugin: ViTAttentionPlugin
+[12:53:05.437] [INFO] [TensorRT] No checker registered for op: ViTAttentionPlugin. Attempting to check as plugin.
+[12:53:05.437] [INFO] [TensorRT] No importer registered for op: ViTAttentionPlugin. Attempting to import as plugin.
+[12:53:05.437] [INFO] [TensorRT] Searching for plugin: ViTAttentionPlugin, plugin_version: 1, plugin_namespace: 
+[12:53:05.437] [INFO] [TensorRT] Successfully created plugin: ViTAttentionPlugin
+[12:53:05.446] [INFO] [TensorRT] No checker registered for op: ViTAttentionPlugin. Attempting to check as plugin.
+[12:53:05.446] [INFO] [TensorRT] No importer registered for op: ViTAttentionPlugin. Attempting to import as plugin.
+[12:53:05.446] [INFO] [TensorRT] Searching for plugin: ViTAttentionPlugin, plugin_version: 1, plugin_namespace: 
+[12:53:05.446] [INFO] [TensorRT] Successfully created plugin: ViTAttentionPlugin
+[12:53:05.450] [INFO] [visualBuilder.cpp:97:build] Created directory /home/danilopau/tensorrt-edgellm-workspace/Qwen3-VL-Reranker-2B/engine/visual/visual for saving Visual engine.
+[12:53:05.503] [WARNING] [TensorRT] DLA requests all profiles have same min, max, and opt value. All dla layers are falling back to GPU
+[12:53:05.794] [INFO] [TensorRT] Local timing cache in use. Profiling results in this builder pass will not be stored.
+[12:54:27.488] [INFO] [TensorRT] [GraphReduction] The approximate region cut reduction algorithm is called.
+[12:54:27.495] [INFO] [TensorRT] Detected 6 inputs and 4 output network tensors.
+[12:54:30.057] [INFO] [TensorRT] Total Host Persistent Memory: 20144
+[12:54:30.057] [INFO] [TensorRT] Total Device Persistent Memory: 0
+[12:54:30.057] [INFO] [TensorRT] Total Scratch Memory: 117706752
+[12:54:30.057] [INFO] [TensorRT] [BlockAssignment] Started assigning block shifts. This will take 153 steps to complete.
+[12:54:30.066] [INFO] [TensorRT] [BlockAssignment] Algorithm ShiftNTopDown took 8.48184ms to assign 14 blocks to 153 nodes requiring 195302400 bytes.
+[12:54:30.066] [INFO] [TensorRT] Total Activation Memory: 195301376
+[12:54:30.316] [INFO] [TensorRT] Total Weights Memory: 819427584
+[12:54:30.323] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:54:30.323] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:54:30.323] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:54:30.323] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:54:30.323] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:54:30.323] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:54:30.323] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:54:30.323] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:54:30.323] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:54:30.323] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:54:30.323] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:54:30.323] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:54:30.323] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:54:30.323] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:54:30.323] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:54:30.323] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:54:30.323] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:54:30.323] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:54:30.323] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:54:30.323] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:54:30.323] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:54:30.323] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:54:30.324] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:54:30.324] [INFO] [TensorRT] Initializing plugin at: allocateResources
+[12:54:30.324] [INFO] [TensorRT] Engine generation completed in 84.5303 seconds.
+[12:54:30.324] [INFO] [TensorRT] [MemUsageStats] Peak memory usage of TRT CPU/GPU memory allocators: CPU 8 MiB, GPU 789 MiB
+[12:54:30.566] [INFO] [TensorRT] [MemUsageStats] Peak memory usage during Engine building and serialization: CPU: 5715 MiB
+[12:54:31.461] [INFO] [builderUtils.cpp:328:buildAndSerializeEngine] Engine saved to /home/danilopau/tensorrt-edgellm-workspace/Qwen3-VL-Reranker-2B/engine/visual/visual/visual.engine
+[12:54:31.463] [INFO] [builderUtils.cpp:380:saveConfigWithBuilderInfo] Saved config with builder info to /home/danilopau/tensorrt-edgellm-workspace/Qwen3-VL-Reranker-2B/engine/visual/visual/config.json
+[12:54:31.463] [INFO] [visualBuilder.cpp:401:copyConfig] Copied preprocessor config to /home/danilopau/tensorrt-edgellm-workspace/Qwen3-VL-Reranker-2B/engine/visual/visual/preprocessor_config.json
+[12:54:31.862] [INFO] [visual_build.cpp:202:main] Visual engine built successfully.

@@ -1,0 +1,351 @@
+row_id,image,class_ids,truth,prediction,f1,siglip2_image_and_topk_sec,qwen_sec,fusion_and_selection_sec,total_image_sec,raw_qwen
+0,img_000011.jpg,69,crab|fish,crab,0.666667,0.467085,0.000015,0.000336,0.467499,{}
+1,img_000070.jpg,294,zucchini,zucchini,1.000000,0.184241,1.301758,0.002138,1.488201,"{""present"":[1]}"
+2,img_000173.jpg,156,chokha|litti,litti,0.666667,0.129056,0.000019,0.000302,0.129445,{}
+3,img_000288.jpg,205,plum,plum,1.000000,0.130485,0.000016,0.000225,0.130773,{}
+4,img_000312.jpg,41,caviar,caviar,1.000000,0.154042,0.903923,0.004563,1.062630,"{""present"":[1],""possible"":[8]}"
+5,img_000332.jpg,98,edamame,edamame,1.000000,0.350698,0.000015,0.000231,0.351003,{}
+6,img_000368.jpg,205,plum,plum,1.000000,0.244268,0.000017,0.000239,0.244609,{}
+7,img_000679.jpg,205,plum,plum,1.000000,0.148595,0.000018,0.000291,0.148966,{}
+8,img_000689.jpg,189,oyster,oyster,1.000000,0.182247,0.904458,0.002870,1.089655,"{""present"":[1],""possible"":[]}"
+9,img_000794.jpg,33,beef|chicken wings|fried roll|meatball|noodle,broth,0.000000,0.158856,3.012058,0.004174,3.175201,"{""present"":[1,2,7,8,10,11,12,14,16,17,18,19,20,21,22,23,24,25],""possible"":[4,5,6,9,13,15,19,20,23,24,25]}"
+10,img_000828.jpg,34,buckwheat,buckwheat,1.000000,0.143815,0.000016,0.000219,0.144121,{}
+11,img_000831.jpg,13-105-109,fish|pea|potato|tartar sauce,batter|fish|french fries,0.285714,0.160634,2.517745,0.002293,2.680771,"{""present"":[2,3,4,12,14,17,25],""possible"":[1,6,8,9,10,11,13,15,16,18,19,20,21,22,23,24]}"
+12,img_000852.jpg,98,edamame,edamame,1.000000,0.179303,0.877276,0.001626,1.058298,"{""present"":[1],""possible"":[]}"
+13,img_000913.jpg,285,walnut,walnut,1.000000,0.409397,0.000021,0.000326,0.409837,{}
+14,img_000966.jpg,153,lemon,lemon,1.000000,0.173508,0.000018,0.000312,0.173901,{}
+15,img_001048.jpg,34,buckwheat,buckwheat,1.000000,0.297420,1.107586,0.001740,1.406804,"{""present"":[1],""possible"":[]}"
+16,img_001084.jpg,290,whole pig,whole pig,1.000000,0.348513,0.000019,0.000257,0.348852,{}
+17,img_001144.jpg,205,plum,plum,1.000000,0.117935,0.000020,0.000339,0.118391,{}
+18,img_001146.jpg,13-106-248,batter|bonito flake|cabbage|mayonnaise|octopus,batter|fish ball|skewer,0.250000,0.341963,2.910256,0.002286,3.254586,"{""present"":[1,5,9,22,24],""possible"":[2,4,6,7,8,10,11,12,13,14,15,16,17,18,19,20,21,23,25]}"
+19,img_001172.jpg,67,cottage cheese,cottage cheese,1.000000,0.349094,1.193822,0.001552,1.544548,"{""present"":[1],""possible"":[]}"
+20,img_001174.jpg,0-43-51-70-216-250,almond|cracker|pretzel,almond|cereal|chocolate cereal|cracker|pretzel|snack stick,0.666667,0.136464,2.440993,0.002257,2.579799,"{""present"":[1,3,5,6,9,14],""possible"":[2,4,7,8,10,11,12,13,15,16,17,18,19,20,21,22,23,24,25]}"
+21,img_001210.jpg,189,oyster,oyster,1.000000,0.345185,0.000015,0.000244,0.345496,{}
+22,img_001308.jpg,205,plum,plum,1.000000,0.339966,0.000015,0.000243,0.340275,{}
+23,img_001362.jpg,26-27-122-181-182-226-285,blackberry|blueberry|granola|raspberry,blackberry|blueberry|granola|oatmeal|oats|raspberry|walnut,0.727273,0.152373,1.691086,0.002455,1.845975,"{""present"":[1,2,3,4,6,9,11,14],""possible"":[5,10,16,23,24]}"
+24,img_001387.jpg,50,chickpea,chickpea,1.000000,0.334047,1.173722,0.008694,1.516520,"{""present"":[1],""possible"":[]}"
+25,img_001407.jpg,82,chicken breast,cured ham,0.000000,0.379932,1.277288,0.001815,1.659118,"{""present"":[4],""possible"":[6]}"
+26,img_001462.jpg,205,plum,plum,1.000000,0.127701,0.000015,0.000219,0.128006,{}
+27,img_001488.jpg,21,bitter melon,bitter melon,1.000000,0.146135,0.000021,0.000376,0.146605,{}
+28,img_001507.jpg,54-173-253,chocolate ice cream|mint ice cream,chocolate ice cream|mint ice cream|soft serve ice cream,0.800000,0.138956,0.987997,0.001797,1.128814,"{""present"":[1,3,4],""possible"":[2]}"
+29,img_001558.jpg,98,edamame,edamame,1.000000,0.346357,0.000015,0.000246,0.346666,{}
+30,img_001586.jpg,219-274,pumpkin|thyme,pumpkin|thyme,1.000000,0.402460,1.338250,0.008481,1.749247,"{""present"":[1,2],""possible"":[]}"
+31,img_001594.jpg,143,bok choy|broccoli|carrot|fish|meatball|noodle|squid,instant noodle,0.000000,0.128179,2.456984,0.002337,2.587591,"{""present"":[1,4,5,6,7,9,14,19,20,21,23,24,25],""possible"":[2,3,8,10,11,12,13,15,16,17,18,22]}"
+32,img_001647.jpg,98,edamame,edamame,1.000000,0.158883,0.000018,0.000335,0.159306,{}
+33,img_001718.jpg,98,edamame,edamame,1.000000,0.339076,0.000016,0.000234,0.339412,{}
+34,img_001764.jpg,78-114-142-168,cricket|grasshopper|mealworm,cricket|fried insect|insect|mealworm,0.571429,0.348192,1.384238,0.008237,1.740722,"{""present"":[1,2,4,5],""possible"":[3]}"
+35,img_001771.jpg,103-146-185-223-243-277,cucumber|feta cheese|kale|quinoa|tomato,feta cheese|kale|olive|quinoa|sesame seed|tomato,0.727273,0.180808,2.690618,0.002266,2.873746,"{""present"":[1,2,6,7,8,11,17,24],""possible"":[3,4,5,9,10,12,13,14,15,16,18,19,20,21,22,23,25]}"
+36,img_001827.jpg,189,oyster,oyster,1.000000,0.342455,1.190622,0.001506,1.534652,"{""present"":[1],""possible"":[]}"
+37,img_001892.jpg,5-32-38-146-149-220-282,avocado|broccoli|carrot|kiwi|pumpkin seed|turmeric,avocado|broccoli|carrot|kale|kiwi|pumpkin seed|turmeric,0.923077,0.350241,2.965803,0.009817,3.325917,"{""present"":[1,2,3,5,6,8,11],""possible"":[4,7,9,10,12,13,14,15,16,17,18,19,20,21,22,23,24,25]}"
+38,img_001977.jpg,240,meat skewer|potato|sausage,sausage,0.500000,0.150842,3.152618,0.009547,3.313072,"{""present"":[1,2,3,5,6,8,10,11,15,17,20,21,22,23,24,25],""possible"":[4,7,9,12,13,14,16,18,19,20,21,22,23,24,25]}"
+39,img_001993.jpg,34,buckwheat,buckwheat,1.000000,0.125755,0.000020,0.000353,0.126195,{}
+40,img_001999.jpg,205,plum,plum,1.000000,0.349527,0.000018,0.000265,0.349890,{}
+41,img_002044.jpg,22-25,black bean,black bean|black rice,0.666667,0.359099,1.298070,0.001590,1.658844,"{""present"":[1,4],""possible"":[2]}"
+42,img_002051.jpg,285,walnut,walnut,1.000000,0.429428,0.000020,0.000319,0.429830,{}
+43,img_002216.jpg,285,walnut,walnut,1.000000,0.360302,1.100127,0.001643,1.462125,"{""present"":[1]}"
+44,img_002226.jpg,85,croissant|custard,custard,0.666667,0.351773,0.000016,0.000222,0.352061,{}
+45,img_002227.jpg,205,plum,plum,1.000000,0.236423,0.000021,0.000267,0.236814,{}
+46,img_002244.jpg,21,bitter melon,bitter melon,1.000000,0.140107,0.000018,0.000284,0.140469,{}
+47,img_002281.jpg,49-65-112,collard greens|fried chicken|green bean,chicken wings|collard greens|fried chicken,0.666667,0.139051,2.613246,0.002128,2.754498,"{""present"":[1,2,3,5,6,8,9,12],""possible"":[4,7,10,11,13,14,15,16,17,18,19,20,21,22,23,24,25]}"
+48,img_002323.jpg,219,zucchini,pumpkin,0.000000,0.347805,1.185287,0.001718,1.534873,"{""present"":[2],""possible"":[]}"
+49,img_002347.jpg,205,plum,plum,1.000000,0.159406,0.000019,0.000268,0.159755,{}
+50,img_002388.jpg,2,apricot,apricot,1.000000,0.398112,0.000019,0.000283,0.398486,{}
+51,img_002441.jpg,51-172,chocolate cereal|milk,chocolate cereal|milk,1.000000,0.369541,1.282245,0.002010,1.653886,"{""present"":[1,3],""possible"":[2]}"
+52,img_002454.jpg,21,bitter melon,bitter melon,1.000000,0.124416,0.000015,0.000254,0.124734,{}
+53,img_002476.jpg,33-128-276,green pea|soy milk|syrup,broth|green pea|tofu,0.333333,0.332834,1.293489,0.002019,1.628398,"{""present"":[2,4,7],""possible"":[1]}"
+54,img_002533.jpg,212,pork trotter,pork trotter,1.000000,0.346680,0.000016,0.000261,0.347008,{}
+55,img_002557.jpg,187,orange juice,orange juice,1.000000,0.363631,1.180039,0.001592,1.545312,"{""present"":[1],""possible"":[]}"
+56,img_002576.jpg,154,lentil,lentil,1.000000,0.332447,1.165636,0.008479,1.506651,"{""present"":[1],""possible"":[]}"
+57,img_002620.jpg,98,edamame,edamame,1.000000,0.121562,0.618845,0.001712,0.742196,"{""present"":[1],""possible"":[]}"
+58,img_002703.jpg,205,plum,plum,1.000000,0.345379,1.191195,0.008496,1.545124,"{""present"":[1],""possible"":[]}"
+59,img_002721.jpg,285,walnut,walnut,1.000000,0.343511,0.000015,0.000258,0.343839,{}
+60,img_002750.jpg,189,oyster,oyster,1.000000,0.343614,1.190047,0.009519,1.543231,"{""present"":[1],""possible"":[]}"
+61,img_002942.jpg,16-35-100-243,beef patty|burger bun|egg,beef patty|burger bun|egg|sesame seed,0.857143,0.135127,1.032030,0.010371,1.177587,"{""present"":[1,2,3,5],""possible"":[6]}"
+62,img_003048.jpg,188,oreo cookie,oreo cookie,1.000000,0.342539,0.000017,0.000262,0.342877,{}
+63,img_003196.jpg,205,plum,plum,1.000000,0.340707,0.000016,0.000240,0.341051,{}
+64,img_003211.jpg,23,black fungus,black fungus,1.000000,0.242496,0.000016,0.000247,0.242813,{}
+65,img_003274.jpg,58-241-247,clam|scallop|shrimp|spicy sauce,clam|scallop|shrimp,0.857143,0.365044,2.893281,0.007435,3.265817,"{""present"":[1,4,6,13],""possible"":[2,5,7,8,9,10,11,12,14,15,16,17,18,19,20,21,22,23,24,25]}"
+66,img_003310.jpg,99,eel,eel,1.000000,0.184368,0.918869,0.002056,1.105346,"{""present"":[1],""possible"":[]}"
+67,img_003349.jpg,189,oyster,oyster,1.000000,0.159917,0.000019,0.000298,0.160303,{}
+68,img_003364.jpg,72-185,feta cheese|hummus|lobster|olive|pesto|tomato,crawfish|olive,0.250000,0.156533,2.635432,0.002412,2.794470,"{""present"":[1,6,9,20,25],""possible"":[2,3,4,5,7,8,10,11,12,13,14,15,16,17,18,19,21,22,23,24]}"
+69,img_003385.jpg,205,plum,plum,1.000000,0.216315,0.000018,0.000275,0.216687,{}
+70,img_003464.jpg,253-284,soft serve ice cream|sprinkle|waffle cone,soft serve ice cream|waffle cone,0.800000,0.142371,1.222357,0.010731,1.375546,"{""present"":[1,2,3,20],""possible"":[4,6,17]}"
+71,img_003522.jpg,6,bacon,bacon,1.000000,0.336920,1.166134,0.008467,1.511575,"{""present"":[1],""possible"":[]}"
+72,img_003526.jpg,24-89-100-237-282,dosa|egg|sambal,black pepper|dosa|egg|sambal|turmeric,0.750000,0.145125,1.338341,0.005842,1.489410,"{""present"":[1,3,6,19,21],""possible"":[7,10,17]}"
+73,img_003567.jpg,277-292,yellow tomato,tomato|yellow tomato,0.666667,0.334796,1.227350,0.008801,1.571003,"{""present"":[1,2],""possible"":[]}"
+74,img_003744.jpg,230-232,rice|roast duck,rice|roast duck,1.000000,0.143290,0.905494,0.001819,1.050669,"{""present"":[1,3],""possible"":[]}"
+75,img_003815.jpg,145,jalapeño,jalapeño,1.000000,0.124944,0.626821,0.001811,0.753640,"{""present"":[1],""possible"":[]}"
+76,img_003832.jpg,263,carrot|okra|potato|steak|tomato,steak,0.333333,0.332709,1.601304,0.008666,1.942750,"{""present"":[1,5,9,10,19,21],""possible"":[18]}"
+77,img_003835.jpg,27-186-190-265,blueberry|orange|pancake|strawberry,blueberry|orange|pancake|strawberry,1.000000,0.123414,1.004412,0.001938,1.129815,"{""present"":[1,3,4,6],""possible"":[5,7,15]}"
+78,img_003871.jpg,84-234-293,dal|roti|yogurt,curry sauce|roti|yogurt,0.666667,0.361392,1.537812,0.009013,1.908290,"{""present"":[1,11,16],""possible"":[2,4,22]}"
+79,img_003904.jpg,205,plum,plum,1.000000,0.349828,0.000016,0.000277,0.350173,{}
+80,img_003919.jpg,81,zucchini,cucumber,0.000000,0.168572,0.944932,0.001724,1.115287,"{""present"":[3],""possible"":[14]}"
+81,img_003945.jpg,189,oyster,oyster,1.000000,0.158710,0.872850,0.014144,1.045783,"{""present"":[1],""possible"":[]}"
+82,img_003997.jpg,153,lemon,lemon,1.000000,0.342635,0.000015,0.000235,0.342935,{}
+83,img_004236.jpg,61-141-238,coconut chutney|idli|sambar,coconut chutney|idli|sambar,1.000000,0.129720,1.061953,0.002178,1.193916,"{""present"":[1,2,3],""possible"":[5,25]}"
+84,img_004242.jpg,285,walnut,walnut,1.000000,0.121360,0.000019,0.000310,0.121781,{}
+85,img_004342.jpg,18-33-37-88-194-211,beef|beet|cabbage|dill|pea,beet|broth|cabbage|dill|pea|pork rib,0.727273,0.348434,2.956364,0.008997,3.313847,"{""present"":[1,2,3,7,9,12],""possible"":[4,5,6,8,10,11,13,14,15,16,17,18,19,20,21,22,23,24,25]}"
+86,img_004360.jpg,171-190-265,meringue|strawberry|syrup,meringue|pancake|strawberry,0.666667,0.329694,1.522334,0.008976,1.861058,"{""present"":[1,2,7,10,13],""possible"":[3,8]}"
+87,img_004399.jpg,285,walnut,walnut,1.000000,0.335919,0.000016,0.000255,0.336245,{}
+88,img_004401.jpg,34,buckwheat,buckwheat,1.000000,0.123595,0.000021,0.000269,0.123987,{}
+89,img_004432.jpg,21,bitter melon,bitter melon,1.000000,0.341933,0.000015,0.000221,0.342226,{}
+90,img_004447.jpg,205,plum,plum,1.000000,0.291912,0.000015,0.000250,0.292236,{}
+91,img_004461.jpg,248,cauliflower|cucumber|eggplant|skewered meat|tofu,skewer,0.000000,0.165140,2.643831,0.002622,2.811687,"{""present"":[1,2,3,4,5,6,7,8,10,13,14,16,17,19,20,22,23,25],""possible"":[9,11,12,15,18,21,24]}"
+92,img_004481.jpg,205,plum,plum,1.000000,0.341507,0.000014,0.000241,0.341811,{}
+93,img_004615.jpg,205,plum,plum,1.000000,0.334591,1.184656,0.007247,1.526550,"{""present"":[1],""possible"":[]}"
+94,img_004650.jpg,201,pine nut,pine nut,1.000000,0.329267,0.000017,0.000241,0.329609,{}
+95,img_004667.jpg,21,bitter melon,bitter melon,1.000000,0.182594,0.902908,0.002105,1.087707,"{""present"":[1],""possible"":[]}"
+96,img_004758.jpg,132-230,cucumber|grilled fish|rice,grilled eel|rice,0.400000,0.172786,1.039265,0.002183,1.214323,"{""present"":[1,3,5],""possible"":[4]}"
+97,img_004907.jpg,34,buckwheat,buckwheat,1.000000,0.342078,0.000017,0.000254,0.342433,{}
+98,img_004923.jpg,153,lemon,lemon,1.000000,0.178785,0.899154,0.002451,1.080447,"{""present"":[3],""possible"":[]}"
+99,img_005001.jpg,205,plum,plum,1.000000,0.356374,0.000015,0.000254,0.356695,{}
+100,img_005180.jpg,82-136,cured ham,cured ham|ham,0.666667,0.337617,1.275091,0.016924,1.629723,"{""present"":[1,4],""possible"":[2]}"
+101,img_005218.jpg,98,edamame,edamame,1.000000,0.331646,0.000015,0.000218,0.331937,{}
+102,img_005231.jpg,285,walnut,walnut,1.000000,0.350328,0.000015,0.000218,0.350617,{}
+103,img_005258.jpg,11-211,barbecue sauce|pork rib|sesame seed,barbecue sauce|pork rib,0.800000,0.290827,1.298800,0.008881,1.598563,"{""present"":[1,2,14],""possible"":[17]}"
+104,img_005392.jpg,209,pork chop,pork chop,1.000000,0.158575,0.871074,0.002618,1.032333,"{""present"":[1],""possible"":[]}"
+105,img_005423.jpg,98,edamame,edamame,1.000000,0.131791,0.000015,0.000240,0.132096,{}
+106,img_005503.jpg,21,zucchini,bitter melon,0.000000,0.330436,1.183593,0.002622,1.516706,"{""present"":[6],""possible"":[]}"
+107,img_005532.jpg,98,edamame,edamame,1.000000,0.154940,0.000024,0.000386,0.155441,{}
+108,img_005594.jpg,205,plum,plum,1.000000,0.180923,0.000017,0.000278,0.181297,{}
+109,img_005663.jpg,199-204,basil|mozzarella cheese|pepperoni|pizza dough|tomato sauce,pepperoni|pizza dough,0.571429,0.175997,1.072111,0.005721,1.253890,"{""present"":[1,2,9],""possible"":[12]}"
+110,img_005717.jpg,5-82-100-279,avocado|egg|ham|tortilla,avocado|cured ham|egg|tortilla,0.750000,0.147882,2.533198,0.008834,2.689983,"{""present"":[1,2,3,8,10,12,20],""possible"":[4,6,7,11,13,14,15,16,17,18,19,21,22,23,24,25]}"
+111,img_005779.jpg,208-288,pork belly|whole chicken,pork belly|whole chicken,1.000000,0.356317,1.287530,0.002847,1.646805,"{""present"":[1,8],""possible"":[3]}"
+112,img_005784.jpg,153,lemon,lemon,1.000000,0.332037,0.000015,0.000250,0.332392,{}
+113,img_005785.jpg,14-33-179,bean sprout|broth|noodle|shrimp|spring roll,bean sprout|broth|noodle,0.750000,0.192045,1.458895,0.003318,1.654341,"{""present"":[1,2,3,4,8,13,15,20],""possible"":[14]}"
+114,img_005848.jpg,143,instant noodle,instant noodle,1.000000,0.159452,0.884477,0.003006,1.047015,"{""present"":[1],""possible"":[]}"
+115,img_005904.jpg,205,plum,plum,1.000000,0.166585,0.000016,0.000226,0.166901,{}
+116,img_005917.jpg,189,oyster,oyster,1.000000,0.354974,1.203280,0.001766,1.560077,"{""present"":[1],""possible"":[]}"
+117,img_005933.jpg,205,plum,plum,1.000000,0.341368,0.000015,0.000261,0.341697,{}
+118,img_005998.jpg,169-247-248,shrimp,meat skewer|shrimp|skewer,0.500000,0.341759,1.274955,0.008865,1.625639,"{""present"":[1,2],""possible"":[5]}"
+119,img_006141.jpg,206-207,pomegranate seed,pomegranate|pomegranate seed,0.666667,0.334572,1.242439,0.002877,1.579942,"{""present"":[1,2],""possible"":[]}"
+120,img_006188.jpg,277-292,plum,tomato|yellow tomato,0.000000,0.149745,0.954643,0.002116,1.106590,"{""present"":[3,6],""possible"":[2]}"
+121,img_006284.jpg,21,bitter melon,bitter melon,1.000000,0.174038,0.000018,0.000267,0.174424,{}
+122,img_006356.jpg,285,walnut,walnut,1.000000,0.333899,0.000015,0.000254,0.334215,{}
+123,img_006364.jpg,178,napa cabbage,napa cabbage,1.000000,0.152609,0.000014,0.000223,0.152900,{}
+124,img_006458.jpg,285,walnut,walnut,1.000000,0.334274,1.100791,0.001372,1.436493,"{""present"":[1]}"
+125,img_006476.jpg,179-193,pasta,noodle|pasta,0.666667,0.121379,0.503416,0.003531,0.628376,"{""present"":[1,3]}"
+126,img_006503.jpg,205,plum,plum,1.000000,0.348723,0.000015,0.000222,0.349045,{}
+127,img_006585.jpg,205,plum,plum,1.000000,0.135333,0.000015,0.000238,0.135665,{}
+128,img_006620.jpg,196,egg|fig|oats|peanut|salmon|shrimp,peanut,0.285714,0.394034,3.032650,0.009120,3.435860,"{""present"":[1,4,5,7,9,11,15,16,24,25],""possible"":[2,3,6,8,10,12,13,14,17,18,19,20,21,22,23]}"
+129,img_006623.jpg,17-251,beer|snail,beer|snail,1.000000,0.348432,1.248071,0.009028,1.605586,"{""present"":[1,2],""possible"":[]}"
+130,img_006831.jpg,1-44-160,apple,apple|cherry|lychee,0.500000,0.335477,1.299856,0.008450,1.643833,"{""present"":[1,6,2],""possible"":[4]}"
+131,img_006922.jpg,153,lemon,lemon,1.000000,0.267031,0.000016,0.000292,0.267396,{}
+132,img_006928.jpg,254,sour cream,sour cream,1.000000,0.305424,1.102878,0.006498,1.414858,"{""present"":[1],""possible"":[]}"
+133,img_006967.jpg,58-247,clam|fish|fish ball|shrimp|squid,clam|shrimp,0.571429,0.180869,2.622550,0.003586,2.807066,"{""present"":[1,2,3,5,6,7,9,11,15,22],""possible"":[4,8,12,13,14,16,17,18,19,20,21,23,24,25]}"
+134,img_007076.jpg,189,oyster,oyster,1.000000,0.162636,2.410086,0.002053,2.574840,"{""present"":[1,12],""possible"":[3,4,6,7,8,10,13,14,15,16,17,18,19,20,21,22,23,24,25]}"
+135,img_007083.jpg,134,ground beef,ground beef,1.000000,0.340564,1.185718,0.008324,1.534658,"{""present"":[1],""possible"":[]}"
+136,img_007111.jpg,45,chestnut,chestnut,1.000000,0.162652,0.880253,0.001496,1.044462,"{""present"":[4],""possible"":[]}"
+137,img_007153.jpg,205,plum,plum,1.000000,0.327872,0.000016,0.000246,0.328222,{}
+138,img_007169.jpg,227,red bean,red bean,1.000000,0.348630,1.196086,0.001590,1.546392,"{""present"":[1],""possible"":[]}"
+139,img_007200.jpg,230,flax seed,rice,0.000000,0.337083,1.178619,0.001681,1.517469,"{""present"":[2],""possible"":[]}"
+140,img_007412.jpg,105-266,fish|pea|sesame seed|sweet and sour sauce,fish|sweet and sour sauce,0.666667,0.157265,1.014878,0.006967,1.179211,"{""present"":[1,7],""possible"":[5,25]}"
+141,img_007508.jpg,205,plum,plum,1.000000,0.299162,0.000015,0.000244,0.299472,{}
+142,img_007536.jpg,245,shiitake mushroom,shiitake mushroom,1.000000,0.140218,0.648170,0.001652,0.790127,"{""present"":[1],""possible"":[]}"
+143,img_007608.jpg,21,bitter melon,bitter melon,1.000000,0.177649,0.000016,0.000262,0.178003,{}
+144,img_007617.jpg,112-269-283,cherry|fried chicken|syrup|waffle,fried chicken|syrup|waffle,0.857143,0.358711,1.966909,0.009092,2.334802,"{""present"":[1,2,4,7,17,8],""possible"":[3,5,6,16,19,20,22]}"
+145,img_007627.jpg,80-230,croquette|fried rice,croquette|rice,0.500000,0.154697,2.636839,0.002313,2.793946,"{""present"":[1,3,22],""possible"":[2,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,23,24,25]}"
+146,img_007683.jpg,229,blueberry|cream cheese frosting|lime|red velvet cake,red velvet cake,0.400000,0.374133,3.674278,0.002236,4.050712,"{""present"":[1,5,11,15,25],""possible"":[2,4,6,7,8,9,10,12,14,16,17,18,19,20,21,22,23,24],""possible"":[1,2,3,4,5,6,7,8,9,10,11,12,1"
+147,img_007718.jpg,205,plum,plum,1.000000,0.330528,0.000014,0.000216,0.330813,{}
+148,img_007759.jpg,205,plum,plum,1.000000,0.362454,0.000021,0.000381,0.362926,{}
+149,img_007771.jpg,21,bitter melon,bitter melon,1.000000,0.329732,0.000020,0.000305,0.330125,{}
+150,img_007777.jpg,91,pasta,dried fruit,0.000000,0.566944,1.515635,0.001564,2.084226,"{""present"":[1],""possible"":[]}"
+151,img_007826.jpg,285,walnut,walnut,1.000000,0.141300,0.000021,0.000283,0.141707,{}
+152,img_007845.jpg,153,lemon,lemon,1.000000,0.325997,1.155119,0.001852,1.483027,"{""present"":[1],""possible"":[]}"
+153,img_007859.jpg,189,oyster,oyster,1.000000,0.571940,1.549599,0.015862,2.137491,"{""present"":[1],""possible"":[]}"
+154,img_007860.jpg,174-176-204,basil|ham|mozzarella cheese|mushroom|pizza dough|tomato sauce,mozzarella cheese|mushroom|pizza dough,0.666667,0.149998,1.290201,0.004850,1.445131,"{""present"":[1,3,4,5,9,17,20],""possible"":[6]}"
+155,img_007861.jpg,294,zucchini,zucchini,1.000000,0.338669,1.085628,0.008413,1.432793,"{""present"":[1]}"
+156,img_007873.jpg,205,plum,plum,1.000000,0.154495,0.000018,0.000304,0.154913,{}
+157,img_007968.jpg,179-256,spaghetti|tomato sauce,noodle|spaghetti,0.500000,0.344307,1.321664,0.017619,1.683645,"{""present"":[1,4],""possible"":[3,9]}"
+158,img_008040.jpg,213,pasta,potato,0.000000,0.352050,1.213884,0.008451,1.574436,"{""present"":[1],""possible"":[]}"
+159,img_008043.jpg,114-142,insect,fried insect|insect,0.666667,0.341301,1.242991,0.008331,1.592677,"{""present"":[1,2],""possible"":[]}"
+160,img_008101.jpg,151,lamb,lamb,1.000000,0.167444,0.876147,0.003986,1.047639,"{""present"":[2],""possible"":[]}"
+161,img_008197.jpg,92,dried meat,dried meat,1.000000,0.230106,3.420213,0.004407,3.654782,"{""present"":[1,3,4,5,6,7,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25],""possible"":[2,8,9,10,15,16,17,18,19,20,21,22,2"
+162,img_008208.jpg,68,couscous,couscous,1.000000,0.333706,1.163244,0.006962,1.504008,"{""present"":[2],""possible"":[]}"
+163,img_008256.jpg,10-160-162-186-195,apple|banana|lychee|mangosteen,banana|lychee|mangosteen|orange|peach,0.666667,0.163603,2.550948,0.005137,2.719776,"{""present"":[2,4,6,10,12,20,21,23,25],""possible"":[1,3,5,7,8,9,11,13,14,15,16,17,18,19,22]}"
+164,img_008291.jpg,49-100-101-112,egg tart|french fries|fried chicken,chicken wings|egg|egg tart|fried chicken,0.571429,0.172508,2.666361,0.002502,2.841440,"{""present"":[1,2,3,6,16,20,23],""possible"":[4,5,7,8,9,10,11,12,13,14,15,17,18,19,21,22,24,25]}"
+165,img_008302.jpg,27-190-265-269,blueberry|egg|maple syrup|milk|pancake mix|strawberry,blueberry|pancake|strawberry|syrup,0.400000,0.198994,1.143595,0.003481,1.346139,"{""present"":[1,4,5,6],""possible"":[3]}"
+166,img_008316.jpg,100-263,broccoli|carrot|egg|noodle|steak,egg|steak,0.571429,0.123080,0.664445,0.001891,0.789473,"{""present"":[1,4,8],""possible"":[2]}"
+167,img_008360.jpg,100-264-267,egg|steamed bun,egg|steamed bun|sweet bun,0.800000,0.346047,1.315792,0.009193,1.671089,"{""present"":[1,2,4],""possible"":[6]}"
+168,img_008455.jpg,285,walnut,walnut,1.000000,0.345315,0.000017,0.000226,0.345637,{}
+169,img_008559.jpg,205,plum,plum,1.000000,0.340846,0.000016,0.000254,0.341168,{}
+170,img_008599.jpg,66-95-96,corn|dumpling wrapper|ground meat,corn|dumpling|dumpling wrapper,0.666667,0.347861,1.399821,0.008825,1.756567,"{""present"":[1,2,4,14],""possible"":[3]}"
+171,img_008600.jpg,252,soda,soda,1.000000,0.352279,0.000014,0.000267,0.352613,{}
+172,img_008637.jpg,205,plum,plum,1.000000,0.354468,0.000015,0.000240,0.354777,{}
+173,img_008645.jpg,21,bitter melon,bitter melon,1.000000,0.352155,0.000015,0.000255,0.352475,{}
+174,img_008650.jpg,112,cereal,fried chicken,0.000000,0.351595,1.195720,0.008468,1.555889,"{""present"":[4],""possible"":[5]}"
+175,img_008668.jpg,113-169-248,fried dough|skewer,fried dough|meat skewer|skewer,0.800000,0.334616,1.261732,0.007290,1.603738,"{""present"":[4,8],""possible"":[6]}"
+176,img_008756.jpg,139-269,honey,honey|syrup,0.666667,0.129389,0.775061,0.011292,0.915827,"{""present"":[1,2],""possible"":[]}"
+177,img_008812.jpg,90,dragon fruit|grape|orange,dragon fruit,0.500000,0.135404,0.000023,0.000366,0.135896,{}
+178,img_008837.jpg,130,green tea ice cream|red bean paste,green tea ice cream,0.666667,0.352176,0.000018,0.000293,0.352544,{}
+179,img_008853.jpg,82-174-192-204-217,mozzarella cheese|parmesan cheese|pizza dough|prosciutto|tomato,cured ham|mozzarella cheese|parmesan cheese|pizza dough|prosciutto,0.800000,0.560302,3.093885,0.010157,3.664393,"{""present"":[1,2,4,6,9,15],""possible"":[3,8,10,11,12,14,16,17,18,19,20,21,22,23,24,25]}"
+180,img_008939.jpg,71-126-165-281,cranberry sauce|green bean|mashed potato|turkey,cranberry sauce|green bean|mashed potato|turkey,1.000000,0.122700,1.218347,0.040559,1.381667,"{""present"":[1,2,4,12],""possible"":[3,7,10,16,17,21,23]}"
+181,img_008998.jpg,179,pasta,noodle,0.000000,0.344303,1.101599,0.008554,1.454511,"{""present"":[1]}"
+182,img_009005.jpg,82,cured ham,cured ham,1.000000,0.177779,0.912684,0.002244,1.092827,"{""present"":[1],""possible"":[]}"
+183,img_009026.jpg,179-276,pasta,noodle|tofu,0.000000,0.323352,1.225924,0.008860,1.558224,"{""present"":[1,4],""possible"":[]}"
+184,img_009045.jpg,93,dried prune,dried prune,1.000000,0.350413,0.000016,0.000225,0.350720,{}
+185,img_009100.jpg,205,plum,plum,1.000000,0.345741,0.000014,0.000263,0.346069,{}
+186,img_009360.jpg,104-166-172-255,fig|matcha|yogurt,fig|matcha|milk|soy milk,0.571429,0.180953,2.671343,0.008892,2.861246,"{""present"":[1,2,6,11],""possible"":[3,4,5,7,8,9,10,12,13,14,15,16,17,18,19,20,21,22,23,24,25]}"
+187,img_009394.jpg,119-152,broccoli|carrot|lamb chop|pumpkin,garlic|lamb chop,0.333333,0.139514,1.130686,0.008532,1.278801,"{""present"":[1,4,14,17],""possible"":[18]}"
+188,img_009531.jpg,189,oyster,oyster,1.000000,0.342918,1.193599,0.008529,1.545104,"{""present"":[1],""possible"":[]}"
+189,img_009591.jpg,85-265-271,custard|strawberry|tart crust,custard|strawberry|tart crust,1.000000,0.125418,0.738195,0.007920,0.871631,"{""present"":[1,2,4],""possible"":[]}"
+190,img_009646.jpg,21,bitter melon,bitter melon,1.000000,0.353082,0.000017,0.000246,0.353446,{}
+191,img_009683.jpg,235-240,cured meat|sausage,salami|sausage,0.500000,0.368063,2.984906,0.009117,3.362168,"{""present"":[1,2,3,4,6,13,16,17,18,23,24,25],""possible"":[5,7,8,9,10,11,12,14,15,19,20,21,22]}"
+192,img_009731.jpg,34,buckwheat,buckwheat,1.000000,0.339499,0.000016,0.000232,0.339832,{}
+193,img_009738.jpg,109-131-279-291,french fries|grilled chicken|wrap,french fries|grilled chicken|tortilla|wrap,0.857143,0.338244,2.952484,0.008972,3.299760,"{""present"":[3,4,5,11],""possible"":[1,2,6,7,8,9,10,12,13,14,15,16,17,18,19,20,21,22,23,24,25]}"
+194,img_009772.jpg,153,lemon,lemon,1.000000,0.415798,0.000016,0.000242,0.416143,{}
+195,img_009812.jpg,24-59-119-247,cocktail sauce|shrimp,black pepper|cocktail sauce|garlic|shrimp,0.666667,0.139247,1.330415,0.001665,1.471425,"{""present"":[1,2,3,4,11,20],""possible"":[17,19]}"
+196,img_009922.jpg,14-81-179-243-276,bean sprout|cucumber|noodle|peanut sauce,bean sprout|cucumber|noodle|sesame seed|tofu,0.666667,0.338898,1.528849,0.002060,1.869862,"{""present"":[1,2,7,9,10],""possible"":[4,8]}"
+197,img_009938.jpg,205,plum,plum,1.000000,0.344821,0.000015,0.000225,0.345146,{}
+198,img_009952.jpg,205,plum,plum,1.000000,0.338019,0.000016,0.000217,0.338339,{}
+199,img_010038.jpg,205,plum,plum,1.000000,0.352012,0.000016,0.000215,0.352321,{}
+200,img_010094.jpg,205,plum,plum,1.000000,0.147491,0.000019,0.000308,0.147881,{}
+201,img_010136.jpg,189,oyster,oyster,1.000000,0.191980,0.000019,0.000280,0.192371,{}
+202,img_010295.jpg,205,plum,plum,1.000000,0.216904,0.000017,0.000251,0.217253,{}
+203,img_010313.jpg,205,plum,plum,1.000000,0.346941,0.000015,0.000257,0.347262,{}
+204,img_010363.jpg,137-240,bacon|baked bean|egg|hash brown|sausage|toast|tomato,hash brown|sausage,0.444444,0.142960,1.458901,0.001874,1.603817,"{""present"":[1,3,6,7,8,13,15,18],""possible"":[4,16]}"
+205,img_010538.jpg,189,oyster,oyster,1.000000,0.566785,1.615643,0.016522,2.199012,"{""present"":[1,22],""possible"":[]}"
+206,img_010656.jpg,172,milk|rasgulla,milk,0.666667,0.409078,1.307774,0.001682,1.718619,"{""present"":[2],""possible"":[1]}"
+207,img_010725.jpg,34,buckwheat,buckwheat,1.000000,0.346936,0.000016,0.000225,0.347262,{}
+208,img_010749.jpg,224,radish,radish,1.000000,0.344757,0.000015,0.000255,0.345077,{}
+209,img_010770.jpg,60-164,cocoa powder|coffee|ladyfinger|mascarpone cheese,cocoa powder|mascarpone cheese,0.666667,0.351036,1.281220,0.008471,1.640777,"{""present"":[1,2],""possible"":[4]}"
+210,img_010922.jpg,153,lemon,lemon,1.000000,0.347753,0.000016,0.000251,0.348070,{}
+211,img_010925.jpg,189,oyster,oyster,1.000000,0.171284,0.791780,0.001762,0.964885,"{""present"":[1]}"
+212,img_010956.jpg,205,plum,plum,1.000000,0.122955,0.000015,0.000226,0.123266,{}
+213,img_011027.jpg,63-228-267,coffee|sweet bun,coffee|red bean paste|sweet bun,0.800000,0.323071,1.392810,0.001867,1.717800,"{""present"":[1,4,6],""possible"":[7,10]}"
+214,img_011054.jpg,34,buckwheat,buckwheat,1.000000,0.344821,0.000016,0.000269,0.345163,{}
+215,img_011266.jpg,189,oyster,oyster,1.000000,0.217019,0.965109,0.001782,1.183999,"{""present"":[1],""possible"":[]}"
+216,img_011439.jpg,205,plum,plum,1.000000,0.124332,0.000016,0.000224,0.124649,{}
+217,img_011499.jpg,177,curry sauce|naan,naan,0.666667,0.361088,3.666129,0.002284,4.029578,"{""present"":[1,3,4,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25],""possible"":[2,5,6,7,8,9,10,11,12,13,14,15,16,17,1"
+218,img_011608.jpg,120-226-265-277,gelatin|raspberry|tomato,gelatin|raspberry|strawberry|tomato,0.857143,0.268529,2.257935,0.002179,2.528699,"{""present"":[1,2,4,5,15],""possible"":[6,11,13,14,16,17,18,21,22,23,24,25]}"
+219,img_011630.jpg,124-155,grapefruit|lime,grapefruit|lime,1.000000,0.124022,0.647919,0.001942,0.773936,"{""present"":[1,2],""possible"":[]}"
+220,img_011637.jpg,270,coconut milk|mango|rice|tapioca pearl,tapioca pearl,0.400000,0.347547,0.000017,0.000264,0.347881,{}
+221,img_011739.jpg,213,pasta,potato,0.000000,0.126362,0.691295,0.002192,0.819914,"{""present"":[1],""possible"":[]}"
+222,img_011886.jpg,205,plum,plum,1.000000,0.345741,0.000014,0.000217,0.346024,{}
+223,img_012005.jpg,114,fried insect,fried insect,1.000000,0.347312,1.223909,0.008792,1.580095,"{""present"":[1],""possible"":[2]}"
+224,img_012089.jpg,189,oyster,oyster,1.000000,0.331907,1.077903,0.001813,1.411708,"{""present"":[1]}"
+225,img_012091.jpg,20,biscuit stick|chocolate coating,biscuit stick,0.666667,0.330931,0.000015,0.000219,0.331224,{}
+226,img_012095.jpg,90-186-202,dragon fruit|pineapple,dragon fruit|orange|pineapple,0.800000,0.122193,0.777636,0.001934,0.901829,"{""present"":[1,2,10],""possible"":[5,14]}"
+227,img_012108.jpg,10-27-110-215-269-275,banana|blueberry|french toast|maple syrup|powdered sugar,banana|blueberry|french toast|powdered sugar|syrup|toast,0.727273,0.121601,1.535888,0.002269,1.659823,"{""present"":[2,4,5,6,7,10],""possible"":[1,3,9,12,16,21,22,24,25]}"
+228,img_012114.jpg,203,pistachio,pistachio,1.000000,0.161489,3.343805,0.002351,3.507708,"{""present"":[1,2,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25],""possible"":[1,2,4,5,6,7,8,9,10,11,12,13"
+229,img_012128.jpg,58-153-189,lemon|oyster|shrimp,clam|lemon|oyster,0.666667,0.179749,1.196406,0.002214,1.378424,"{""present"":[1,2,3,5,16],""possible"":[4]}"
+230,img_012231.jpg,31-147,breadstick|tomato sauce,breadstick|ketchup,0.500000,0.552923,3.247460,0.015867,3.816339,"{""present"":[1,2],""possible"":[3,4,5,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25]}"
+231,img_012263.jpg,30-112,breading|fried chicken,breading|fried chicken,1.000000,0.354863,1.296184,0.008605,1.659737,"{""present"":[1,9],""possible"":[3]}"
+232,img_012269.jpg,5-63-100-107-138-236-275,egg|hollandaise sauce|salmon|toast,avocado|coffee|egg|fish roe|hollandaise sauce|salmon|toast,0.727273,0.153501,1.299986,0.002102,1.455685,"{""present"":[1,2,3,4,5,7,12],""possible"":[11]}"
+233,img_012433.jpg,285,walnut,walnut,1.000000,0.341583,0.000016,0.000244,0.341910,{}
+234,img_012441.jpg,250,snack stick,snack stick,1.000000,0.143739,0.867919,0.001985,1.013713,"{""present"":[1],""possible"":[]}"
+235,img_012499.jpg,153,lemon,lemon,1.000000,0.393154,0.000014,0.000243,0.393461,{}
+236,img_012550.jpg,37-76,cabbage|creamy dressing,cabbage|creamy dressing,1.000000,0.344264,1.257666,0.008465,1.610477,"{""present"":[1,2],""possible"":[]}"
+237,img_012619.jpg,205,plum,plum,1.000000,0.345486,0.000016,0.000232,0.345819,{}
+238,img_012626.jpg,95-264,dumpling|fufu,dumpling|steamed bun,0.500000,0.356130,1.283175,0.008921,1.648280,"{""present"":[1,3],""possible"":[2]}"
+239,img_012628.jpg,205,plum,plum,1.000000,0.136082,0.000020,0.000326,0.136492,{}
+240,img_012629.jpg,24-105-236,black pepper|salmon,black pepper|fish|salmon,0.800000,0.407043,1.445614,0.011190,1.863901,"{""present"":[1,2,3],""possible"":[17]}"
+241,img_012645.jpg,3-36-204-217,arugula|burrata|mozzarella cheese|pizza dough|salami|tomato sauce,arugula|burrata|pizza dough|prosciutto,0.600000,0.176252,1.295465,0.002324,1.474096,"{""present"":[1,2,5,7],""possible"":[3,6,9,12]}"
+242,img_012677.jpg,179,pasta,noodle,0.000000,0.174498,0.902100,0.001577,1.078257,"{""present"":[1],""possible"":[]}"
+243,img_012740.jpg,242,sea urchin,sea urchin,1.000000,0.163435,0.000019,0.000415,0.163928,{}
+244,img_012911.jpg,10-46-91-181-182,banana|chia seed|dried fruit|oatmeal,banana|chia seed|dried fruit|oatmeal|oats,0.888889,0.137751,1.209522,0.001971,1.349318,"{""present"":[1,2,3,4,12],""possible"":[9,19]}"
+245,img_012915.jpg,178,black rice|cabbage|egg|tofu,napa cabbage,0.000000,0.156638,3.328207,0.002329,3.487257,"{""present"":[2,5,6,7,9,10,14,15,16,17,18,19,20,21,22,23,24,25],""possible"":[1,3,4,8,11,12,13,26,27,28,29,30,31,32,33,3"
+246,img_012987.jpg,19-27-74,berry sauce|blueberry|cream puff,berry sauce|blueberry|cream puff,1.000000,0.160072,1.101900,0.003658,1.265692,"{""present"":[1,2,3],""possible"":[5,17]}"
+247,img_012990.jpg,21,bitter melon,bitter melon,1.000000,0.140774,0.000021,0.000374,0.141246,{}
+248,img_013120.jpg,9,bamboo shoot,bamboo shoot,1.000000,0.256712,0.000015,0.000252,0.257031,{}
+249,img_013223.jpg,205,plum,plum,1.000000,0.351587,0.000016,0.000251,0.351937,{}
+250,img_013305.jpg,95-264,fish|pounded yam,dumpling|steamed bun,0.000000,0.360464,2.960574,0.007474,3.328602,"{""present"":[4,18],""possible"":[1,2,3,5,6,7,8,9,10,11,12,13,14,15,16,17,19,20,21,22,23,24,25]}"
+251,img_013310.jpg,18-88,beet|carrot|mayonnaise|potato,beet|dill,0.333333,0.121268,0.638792,0.001905,0.762075,"{""present"":[1,3],""possible"":[13]}"
+252,img_013355.jpg,222,quail egg,quail egg,1.000000,0.341508,1.173181,0.008386,1.523135,"{""present"":[1],""possible"":[]}"
+253,img_013415.jpg,294,zucchini,zucchini,1.000000,0.406826,1.285567,0.010946,1.703397,"{""present"":[1],""possible"":[]}"
+254,img_013441.jpg,262,starfruit,starfruit,1.000000,0.124929,0.000020,0.000326,0.125342,{}
+255,img_013451.jpg,57,cinnamon,cinnamon,1.000000,0.343532,0.000018,0.000302,0.343916,{}
+256,img_013485.jpg,153,lemon,lemon,1.000000,0.133419,0.000019,0.000352,0.133863,{}
+257,img_013504.jpg,158,loquat,loquat,1.000000,0.133500,0.000023,0.000392,0.133995,{}
+258,img_013509.jpg,119,garlic,garlic,1.000000,0.157052,0.000017,0.000305,0.157439,{}
+259,img_013651.jpg,52,chocolate chip,chocolate chip,1.000000,0.331172,1.161660,0.008350,1.501275,"{""present"":[1],""possible"":[]}"
+260,img_013658.jpg,28-33-170-276,bok choy|broth|meatball|tofu,bok choy|broth|meatball|tofu,1.000000,0.152710,1.451083,0.001877,1.605778,"{""present"":[2,3,6,13,20,25],""possible"":[1,7,8,12]}"
+261,img_013715.jpg,34,buckwheat,buckwheat,1.000000,0.141806,0.000024,0.000363,0.142287,{}
+262,img_013729.jpg,42,celery,celery,1.000000,0.139469,0.000020,0.000272,0.139853,{}
+263,img_013772.jpg,205,plum,plum,1.000000,0.332178,0.000014,0.000218,0.332461,{}
+264,img_013812.jpg,287,watermelon,watermelon,1.000000,0.331137,0.000016,0.000248,0.331452,{}
+265,img_013828.jpg,287,watermelon,watermelon,1.000000,0.182083,0.000018,0.000276,0.182438,{}
+266,img_013867.jpg,26-27-206-226-265,blackberry|blueberry|strawberry,blackberry|blueberry|pomegranate|raspberry|strawberry,0.750000,0.360120,2.955953,0.009157,3.325317,"{""present"":[1,2,4,6,11],""possible"":[3,5,7,8,9,10,12,13,14,15,16,17,18,19,20,21,22,23,24,25]}"
+267,img_013918.jpg,21,bitter melon,bitter melon,1.000000,0.338919,0.000016,0.000226,0.339241,{}
+268,img_013922.jpg,287,watermelon,watermelon,1.000000,0.355484,0.000015,0.000217,0.355767,{}
+269,img_014004.jpg,287,watermelon,watermelon,1.000000,0.350567,0.000016,0.000252,0.350884,{}
+270,img_014044.jpg,287,watermelon,watermelon,1.000000,0.352159,0.000016,0.000223,0.352448,{}
+271,img_014084.jpg,287,watermelon,watermelon,1.000000,0.362207,0.000016,0.000227,0.362535,{}
+272,img_014085.jpg,66-134-263,corn|fried plantain|steak,corn|ground beef|steak,0.666667,0.375836,1.505437,0.009093,1.890422,"{""present"":[1,2,4,7,17],""possible"":[5]}"
+273,img_014133.jpg,246,duck,shredded chicken,0.000000,0.125413,0.686388,0.007775,0.819644,"{""present"":[1],""possible"":[]}"
+274,img_014171.jpg,158-221,quail,loquat|quail,0.666667,0.339335,1.258883,0.009130,1.607399,"{""present"":[1,4],""possible"":[2]}"
+275,img_014226.jpg,205,plum,plum,1.000000,0.334606,0.000017,0.000294,0.334972,{}
+276,img_014296.jpg,218-240-243,puff pastry|sausage,puff pastry|sausage|sesame seed,0.800000,0.329758,1.342086,0.008692,1.680642,"{""present"":[1,3,10],""possible"":[2]}"
+277,img_014321.jpg,206,pomegranate,pomegranate,1.000000,0.124411,0.687580,0.001808,0.813878,"{""present"":[1],""possible"":[]}"
+278,img_014374.jpg,287,watermelon,watermelon,1.000000,0.342452,0.000014,0.000250,0.342768,{}
+279,img_014388.jpg,287,watermelon,watermelon,1.000000,0.154194,0.000015,0.000243,0.154522,{}
+280,img_014393.jpg,167,carrot|ham|mayonnaise|pea|potato,mayonnaise,0.333333,0.569583,3.308539,0.010100,3.888311,"{""present"":[1,2,4,8,10,11,13,16,17,20,23],""possible"":[3,5,6,7,9,12,14,15,18,19,21,22,24,25]}"
+281,img_014397.jpg,100-239,egg|sauerkraut,egg|sauerkraut,1.000000,0.344196,1.269514,0.001871,1.615635,"{""present"":[1,12],""possible"":[]}"
+282,img_014410.jpg,287,watermelon,watermelon,1.000000,0.331743,0.000016,0.000254,0.332066,{}
+283,img_014469.jpg,98,edamame,edamame,1.000000,0.133396,0.000015,0.000240,0.133701,{}
+284,img_014488.jpg,287,watermelon,watermelon,1.000000,0.297860,0.000016,0.000218,0.298157,{}
+285,img_014516.jpg,287,watermelon,watermelon,1.000000,0.159769,0.000018,0.000265,0.160147,{}
+286,img_014542.jpg,287,watermelon,watermelon,1.000000,0.136344,0.000022,0.000412,0.136854,{}
+287,img_014591.jpg,287,watermelon,watermelon,1.000000,0.351103,0.000016,0.000290,0.351467,{}
+288,img_014610.jpg,13-167-236-280,rice|salmon|tempura|tuna,batter|mayonnaise|salmon|tuna,0.500000,0.353091,2.177717,0.003592,2.534452,"{""present"":[1,4,10,14,25],""possible"":[5,6,11,13,16,21,22,23,24]}"
+289,img_014626.jpg,159,lotus root,lotus root,1.000000,0.146074,0.000014,0.000347,0.146486,{}
+290,img_014687.jpg,287,watermelon,watermelon,1.000000,0.180039,0.000016,0.000286,0.180409,{}
+291,img_014711.jpg,92,dried meat,dried meat,1.000000,0.169446,0.909807,0.001829,1.081162,"{""present"":[1],""possible"":[]}"
+292,img_014774.jpg,250,rice cake|spicy sauce,snack stick,0.000000,0.336435,1.265087,0.004294,1.605883,"{""present"":[13],""possible"":[12]}"
+293,img_014812.jpg,44,grape,cherry,0.000000,0.343387,0.000016,0.000256,0.343714,{}
+294,img_014821.jpg,287,watermelon,watermelon,1.000000,0.120460,0.000017,0.000256,0.120787,{}
+295,img_014840.jpg,100-136-277-289,egg|ham|ketchup|whole grain bread,egg|ham|tomato|whole grain bread,0.750000,0.167989,2.457694,0.004057,2.629813,"{""present"":[1,3,7,13],""possible"":[2,4,8,9,10,11,12,15,16,17,18,19,20,21,22,23,24,25]}"
+296,img_014853.jpg,13-33-113,fried bread|milk,batter|broth|fried dough,0.000000,0.461297,2.584806,0.014248,3.060440,"{""present"":[1,6,16],""possible"":[3,4,5,13,14,15,17,19,20,21,22,23,24,25]}"
+297,img_014865.jpg,123-127,grape,grape|green grape,0.666667,0.133187,0.902802,0.003833,1.039927,"{""present"":[1,2],""possible"":[]}"
+298,img_014899.jpg,287,watermelon,watermelon,1.000000,0.360947,0.000019,0.000344,0.361380,{}
+299,img_014904.jpg,24-32-121,asparagus|cream sauce|gnocchi|steak,black pepper|broccoli|gnocchi,0.285714,0.144439,2.060554,0.005953,2.211010,"{""present"":[1,3,5,6,7,15,20],""possible"":[4,14,16,17,18,21,22,23,24,25]}"
+300,img_014931.jpg,285,walnut,walnut,1.000000,0.169353,0.903391,0.002073,1.074872,"{""present"":[1],""possible"":[]}"
+301,img_014961.jpg,1,apple,apple,1.000000,0.348863,0.000015,0.000245,0.349177,{}
+302,img_014968.jpg,1,apple,apple,1.000000,0.386843,0.000016,0.000239,0.387150,{}
+303,img_014973.jpg,97,jackfruit,durian,0.000000,0.166641,0.855437,0.018202,1.040374,"{""present"":[2],""possible"":[]}"
+304,img_014993.jpg,1,apple,apple,1.000000,0.119756,0.000023,0.000408,0.120270,{}
+305,img_015015.jpg,72,crawfish,crawfish,1.000000,0.360962,0.000015,0.000264,0.361292,{}
+306,img_015023.jpg,87,date,date,1.000000,0.340558,1.178420,0.001538,1.520611,"{""present"":[1],""possible"":[]}"
+307,img_015028.jpg,287,watermelon,watermelon,1.000000,0.150909,0.000021,0.000324,0.151361,{}
+308,img_015039.jpg,1,apple,apple,1.000000,0.346016,0.000019,0.000282,0.346407,{}
+309,img_015056.jpg,213,pear,potato,0.000000,0.416285,1.303213,0.010801,1.730357,"{""present"":[8],""possible"":[]}"
+310,img_015070.jpg,1,apple,apple,1.000000,0.125343,0.000014,0.000241,0.125649,{}
+311,img_015082.jpg,1,apple,apple,1.000000,0.410620,0.000015,0.000239,0.410927,{}
+312,img_015097.jpg,1,apple,apple,1.000000,0.127850,0.000018,0.000267,0.128197,{}
+313,img_015109.jpg,1,apple,apple,1.000000,0.293040,0.000015,0.000230,0.293372,{}
+314,img_015129.jpg,287,watermelon,watermelon,1.000000,0.344755,0.000016,0.000224,0.345057,{}
+315,img_015130.jpg,205,plum,plum,1.000000,0.353449,0.000016,0.000294,0.353816,{}
+316,img_015134.jpg,287,watermelon,watermelon,1.000000,0.354141,0.000015,0.000226,0.354470,{}
+317,img_015146.jpg,127,green grape,green grape,1.000000,0.345453,1.183839,0.008383,1.537731,"{""present"":[1],""possible"":[]}"
+318,img_015172.jpg,1,apple,apple,1.000000,0.189598,0.000019,0.000267,0.189957,{}
+319,img_015177.jpg,1,apple,apple,1.000000,0.324958,0.000015,0.000253,0.325273,{}
+320,img_015199.jpg,1,apple,apple,1.000000,0.126779,0.000019,0.000292,0.127154,{}
+321,img_015204.jpg,287,watermelon,watermelon,1.000000,0.134786,0.000021,0.000411,0.135288,{}
+322,img_015210.jpg,287,watermelon,watermelon,1.000000,0.336185,0.000018,0.000267,0.336530,{}
+323,img_015212.jpg,11-64-109-211,barbecue sauce|coleslaw|french fries|pork rib,barbecue sauce|coleslaw|french fries|pork rib,1.000000,0.189869,2.502430,0.002510,2.694881,"{""present"":[1,2,3,5,9,13],""possible"":[6,8,11,12,14,15,16,17,18,19,20,21,22,23,24,25]}"
+324,img_015232.jpg,287,watermelon,watermelon,1.000000,0.343196,0.000017,0.000227,0.343529,{}
+325,img_015244.jpg,1,apple,apple,1.000000,0.135348,0.000017,0.000286,0.135710,{}
+326,img_015251.jpg,1,apple,apple,1.000000,0.348435,0.000015,0.000244,0.348743,{}
+327,img_015284.jpg,39,cashew,cashew,1.000000,0.358070,0.000014,0.000225,0.358361,{}
+328,img_015285.jpg,33-246,broth|shredded chicken,broth|shredded chicken,1.000000,0.311198,1.229035,0.001938,1.542256,"{""present"":[1,3],""possible"":[4]}"
+329,img_015286.jpg,48,chicken feet,chicken feet,1.000000,0.348817,0.000016,0.000216,0.349107,{}
+330,img_015301.jpg,97,durian,durian,1.000000,0.163533,0.000022,0.000448,0.164084,{}
+331,img_015320.jpg,1,apple,apple,1.000000,0.130187,0.000015,0.000249,0.130503,{}
+332,img_015326.jpg,268,sweet potato,sweet potato,1.000000,0.362950,1.214880,0.008381,1.586268,"{""present"":[1],""possible"":[]}"
+333,img_015327.jpg,175,mulberry,mulberry,1.000000,0.341048,1.183818,0.008311,1.533239,"{""present"":[1],""possible"":[]}"
+334,img_015328.jpg,1,apple,apple,1.000000,0.348258,0.000015,0.000222,0.348582,{}
+335,img_015337.jpg,1,apple,apple,1.000000,0.146637,0.000018,0.000257,0.146997,{}
+336,img_015339.jpg,1,apple,apple,1.000000,0.119005,0.000017,0.000258,0.119344,{}
+337,img_015352.jpg,1,apple,apple,1.000000,0.145650,0.000018,0.000338,0.146068,{}
+338,img_015353.jpg,1,apple,apple,1.000000,0.279447,0.000015,0.000259,0.279772,{}
+339,img_015360.jpg,195,peach,peach,1.000000,0.296596,0.000015,0.000225,0.296893,{}
+340,img_028669.jpg,17-81-98-129-252,cucumber|edamame|nori|peanut,beer|cucumber|edamame|green pepper|soda,0.444444,0.173118,2.674682,0.007768,2.855664,"{""present"":[1,2,3,4,9],""possible"":[5,6,7,8,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25]}"
+341,img_036008.jpg,145-263-277,green pepper|rosemary|steak|tomato,jalapeño|steak|tomato,0.571429,0.165880,1.240975,0.002080,1.409019,"{""present"":[1,5,6,7],""possible"":[2,4,12]}"
+342,img_040436.jpg,132,carrot|grilled eel|nori|rice|spinach,grilled eel,0.333333,0.327127,2.705217,0.006828,3.039272,"{""present"":[2,5,6,18,15],""possible"":[1,3,4,7,9,11,13,14,16,17,19,20,21,22,23,24,25]}"
+343,img_041439.jpg,10-55-77-265,banana|chocolate sauce|crepe|strawberry,banana|chocolate sauce|crepe|strawberry,1.000000,0.142425,1.054838,0.009233,1.206568,"{""present"":[1,2,5,6],""possible"":[7]}"
+344,img_042334.jpg,107,fish roe|nori|rice|salmon|tuna,fish roe,0.333333,0.363651,0.000015,0.000250,0.363970,{}
+345,img_049650.jpg,107-236-286,nori|rice|salmon|tuna|wasabi,fish roe|salmon|wasabi,0.500000,0.127450,0.752763,0.009152,0.889442,"{""present"":[1,3,4,12],""possible"":[6]}"
+346,img_072067.jpg,33-179-180-230,broth|kimchi|noodle|nori|rice,broth|noodle|nori|rice,0.888889,0.149347,2.560911,0.008007,2.718334,"{""present"":[1,3,6,9,22],""possible"":[2,4,5,7,8,10,11,12,13,14,15,16,17,18,19,20,21,23,24,25]}"
+347,img_086044.jpg,244,shaved ice|strawberry|syrup,shaved ice,0.500000,0.182812,0.000020,0.000346,0.183272,{}
+348,img_092746.jpg,7-91-100,bagel|egg,bagel|dried fruit|egg,0.800000,0.197467,1.083013,0.010523,1.291271,"{""present"":[1,2,6],""possible"":[3]}"
+349,img_093955.jpg,13-29-100-101-180-210-273,corn|egg|nori|pork cutlet|rice,batter|bonito flake|egg|egg tart|nori|pork cutlet|tempura,0.500000,0.299663,2.965358,0.006272,3.271388,"{""present"":[3,4,5,6,9,10,13,25],""possible"":[1,2,7,8,11,12,14,15,16,17,18,19,20,21,22,23,24]}"

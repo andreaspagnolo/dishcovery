@@ -256,7 +256,6 @@ class EdgeLLMQwenScorer:
         min_pixels: int | None = None,
         max_pixels: int | None = None,
     ) -> str:
-        del min_pixels, max_pixels
         effective_max_new_tokens = self.max_new_tokens if max_new_tokens is None else int(max_new_tokens)
         if effective_max_new_tokens <= 0:
             raise ValueError("max_new_tokens must be positive for Edge-LLM generation")
@@ -264,13 +263,65 @@ class EdgeLLMQwenScorer:
         if not image_path.exists():
             raise FileNotFoundError(f"Image does not exist: {image_path}")
 
+        image_item: dict[str, Any] = {"type": "image", "image": str(image_path)}
+        if min_pixels is not None and int(min_pixels) > 0:
+            image_item["min_pixels"] = int(min_pixels)
+        if max_pixels is not None and int(max_pixels) > 0:
+            image_item["max_pixels"] = int(max_pixels)
+        messages = [
+            {
+                "role": "user",
+                "content": [
+                    image_item,
+                    {"type": "text", "text": prompt},
+                ],
+            }
+        ]
+
+        return self.score_messages(messages, max_new_tokens=effective_max_new_tokens)
+
+    def score_messages(
+        self,
+        messages: list[dict[str, Any]],
+        *,
+        max_new_tokens: int | None = None,
+    ) -> str:
+        effective_max_new_tokens = self.max_new_tokens if max_new_tokens is None else int(max_new_tokens)
+        if effective_max_new_tokens <= 0:
+            raise ValueError("max_new_tokens must be positive for Edge-LLM generation")
+
         if self.config.keep_io:
             io_dir = ROOT / "demo_runs" / "edgellm_io" / time.strftime("%Y%m%d_%H%M%S")
             io_dir.mkdir(parents=True, exist_ok=True)
-            return self._score_in_dir(image_path, prompt, effective_max_new_tokens, io_dir)
+            return self._score_messages_in_dir(messages, effective_max_new_tokens, io_dir)
 
         with tempfile.TemporaryDirectory(prefix="dishcovery_edgellm_") as tmp:
-            return self._score_in_dir(image_path, prompt, effective_max_new_tokens, Path(tmp))
+            return self._score_messages_in_dir(messages, effective_max_new_tokens, Path(tmp))
+
+    def score_token_logits_messages(
+        self,
+        messages: list[dict[str, Any]],
+        token_ids: list[int],
+        *,
+        max_new_tokens: int | None = None,
+    ) -> dict[str, Any]:
+        if self.config.runtime_mode != "persistent":
+            raise RuntimeError("Edge-LLM token-logit scoring requires --edgellm-runtime-mode persistent.")
+        if not token_ids:
+            raise ValueError("token_ids must contain at least one token ID")
+        effective_max_new_tokens = self.max_new_tokens if max_new_tokens is None else int(max_new_tokens)
+        if effective_max_new_tokens <= 0:
+            raise ValueError("max_new_tokens must be positive for Edge-LLM token-logit scoring")
+
+        if self.config.keep_io:
+            io_dir = ROOT / "demo_runs" / "edgellm_io" / time.strftime("%Y%m%d_%H%M%S")
+            io_dir.mkdir(parents=True, exist_ok=True)
+            input_json = self._write_request_json_messages(messages, effective_max_new_tokens, io_dir)
+            return self._request_with_persistent(input_json, effective_max_new_tokens, token_ids=token_ids)
+
+        with tempfile.TemporaryDirectory(prefix="dishcovery_edgellm_") as tmp:
+            input_json = self._write_request_json_messages(messages, effective_max_new_tokens, Path(tmp))
+            return self._request_with_persistent(input_json, effective_max_new_tokens, token_ids=token_ids)
 
     def _edge_env(self) -> dict[str, str]:
         env = os.environ.copy()
@@ -282,7 +333,7 @@ class EdgeLLMQwenScorer:
         env["LD_LIBRARY_PATH"] = build_dir + (":" + env["LD_LIBRARY_PATH"] if env.get("LD_LIBRARY_PATH") else "")
         return env
 
-    def _write_request_json(self, image_path: Path, prompt: str, max_new_tokens: int, io_dir: Path) -> Path:
+    def _write_request_json_messages(self, messages: list[dict[str, Any]], max_new_tokens: int, io_dir: Path) -> Path:
         self.last_io_dir = io_dir
         input_json = io_dir / "request.json"
         payload = {
@@ -294,25 +345,25 @@ class EdgeLLMQwenScorer:
             "apply_chat_template": True,
             "add_generation_prompt": True,
             "enable_thinking": self.config.enable_thinking,
-            "requests": [
-                {
-                    "messages": [
-                        {
-                            "role": "user",
-                            "content": [
-                                {"type": "image", "image": str(image_path)},
-                                {"type": "text", "text": prompt},
-                            ],
-                        }
-                    ]
-                }
-            ],
+            "requests": [{"messages": messages}],
         }
         input_json.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
         return input_json
 
     def _score_in_dir(self, image_path: Path, prompt: str, max_new_tokens: int, io_dir: Path) -> str:
-        input_json = self._write_request_json(image_path, prompt, max_new_tokens, io_dir)
+        messages = [
+            {
+                "role": "user",
+                "content": [
+                    {"type": "image", "image": str(image_path)},
+                    {"type": "text", "text": prompt},
+                ],
+            }
+        ]
+        return self._score_messages_in_dir(messages, max_new_tokens, io_dir)
+
+    def _score_messages_in_dir(self, messages: list[dict[str, Any]], max_new_tokens: int, io_dir: Path) -> str:
+        input_json = self._write_request_json_messages(messages, max_new_tokens, io_dir)
         if self.config.runtime_mode == "persistent":
             return self._score_with_persistent(input_json, max_new_tokens)
         return self._score_with_subprocess(input_json, max_new_tokens, io_dir)
@@ -443,7 +494,13 @@ class EdgeLLMQwenScorer:
             self._server_logs.append(clean)
             self._server_queue.put(clean)
 
-    def _score_with_persistent(self, input_json: Path, max_new_tokens: int) -> str:
+    def _request_with_persistent(
+        self,
+        input_json: Path,
+        max_new_tokens: int,
+        *,
+        token_ids: list[int] | None = None,
+    ) -> dict[str, Any]:
         with self._server_lock:
             self._start_server_locked()
             if self._server is None or self._server.stdin is None:
@@ -456,6 +513,8 @@ class EdgeLLMQwenScorer:
                 "batch_size": 1,
                 "max_generate_length": max_new_tokens,
             }
+            if token_ids is not None:
+                command["score_token_ids"] = [int(token_id) for token_id in token_ids]
             self._server.stdin.write(json.dumps(command, separators=(",", ":")) + "\n")
             self._server.stdin.flush()
 
@@ -471,17 +530,21 @@ class EdgeLLMQwenScorer:
                         "Persistent TensorRT Edge-LLM inference failed: "
                         f"{response.get('error', response)}\nRecent output:\n{self._server_log_tail()}"
                     )
-                responses = response.get("responses")
-                if not isinstance(responses, list) or not responses:
-                    raise RuntimeError(f"Persistent TensorRT Edge-LLM response has no responses: {response}")
-                text = str(responses[0].get("output_text") or "").strip()
-                if text == _FAILED_RESPONSE_TEXT:
-                    raise RuntimeError(f"Persistent TensorRT Edge-LLM returned a failed response: {response}")
-                return text
+                return response
             raise TimeoutError(
                 "Timed out waiting for persistent TensorRT Edge-LLM inference. "
                 f"Recent output:\n{self._server_log_tail()}"
             )
+
+    def _score_with_persistent(self, input_json: Path, max_new_tokens: int) -> str:
+        response = self._request_with_persistent(input_json, max_new_tokens)
+        responses = response.get("responses")
+        if not isinstance(responses, list) or not responses:
+            raise RuntimeError(f"Persistent TensorRT Edge-LLM response has no responses: {response}")
+        text = str(responses[0].get("output_text") or "").strip()
+        if text == _FAILED_RESPONSE_TEXT:
+            raise RuntimeError(f"Persistent TensorRT Edge-LLM returned a failed response: {response}")
+        return text
 
     def _server_log_tail(self) -> str:
         return "\n".join(list(self._server_logs)[-40:]) or "no server output captured"

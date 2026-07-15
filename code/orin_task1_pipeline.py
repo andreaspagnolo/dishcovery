@@ -8,6 +8,8 @@ import json
 import os
 import random
 import re
+import sys
+import threading
 import time
 from dataclasses import dataclass
 from pathlib import Path
@@ -32,8 +34,18 @@ DEFAULT_GROUND_TRUTH_MAP = ROOT / "dataset/MM-Food-100K/image_ground_truth_rows_
 DEFAULT_OUTPUT_DIR = ROOT / "outputs/task1_orin"
 DEFAULT_SIGLIP_MODEL = "hf-hub:timm/ViT-gopt-16-SigLIP2-384"
 DEFAULT_SIGLIP_PRETRAINED = ""
+DEFAULT_SIGLIP_ONNX_DIR = ROOT / "models/onnx/ViT-gopt-16-SigLIP2-384-ONNX"
+DEFAULT_SIGLIP_TRT_CACHE_DIR = ROOT / "models/onnx/trt_cache"
+DEFAULT_SIGLIP_TRT_ENGINE = Path("/home/danilopau/models_quant/siglip2_visual/visual_fp16.engine")
 DEFAULT_QWEN_MODEL = "Qwen/Qwen3-VL-4B-Instruct"
 TEXT_CACHE_VERSION = "orin_openclip_siglip2_v1"
+LEGACY_TASK1_SINGLE_TOPK = 8
+LEGACY_TASK1_TOPK_STEP = 3
+LEGACY_TASK1_MAX_TOPK_CANDIDATES = 22
+LEGACY_TASK1_COUNT_RANK_DEPTH = 8
+LEGACY_TASK1_COUNT_THRESHOLD = 2.25
+LEGACY_TASK1_COUNT_DELTA = 1.80
+LEGACY_TASK1_QWEN_MAX_NEW_TOKENS = 96
 
 
 def hf_hub_cache_dir() -> Path:
@@ -169,6 +181,26 @@ def parse_args() -> argparse.Namespace:
         help="Run image-list inference without ground truth and write row_id,class_ids for challenge submission building.",
     )
     parser.add_argument("--seed", type=int, default=7)
+    parser.add_argument(
+        "--task1-logic",
+        choices=("current", "legacy_siglip_qwen"),
+        default="current",
+        help=(
+            "current keeps the explicit CLI/default settings. legacy_siglip_qwen applies "
+            "the archived qwen3 SigLIP+Qwen Task1 logic: old dynamic candidate sizing, "
+            "present/possible prompt, max_new_tokens=96, global top-20 threshold-ratio "
+            "selection, and skip-VLM gap 0.25."
+        ),
+    )
+    parser.add_argument(
+        "--legacy-keep-candidate-list",
+        action="store_true",
+        help=(
+            "With --task1-logic legacy_siglip_qwen, keep explicit --candidate-list-mode/--top-k "
+            "instead of forcing the archived legacy candidate sizing. This is intended for "
+            "candidate-count sweeps using the legacy prompt/fusion/selector."
+        ),
+    )
     parser.add_argument("--image-dir", type=Path, default=DEFAULT_IMAGE_DIR)
     parser.add_argument("--images-list", type=Path, default=DEFAULT_IMAGES_LIST)
     parser.add_argument("--cleaned-json", type=Path, default=DEFAULT_CLEANED_JSON)
@@ -176,6 +208,26 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--captions", type=Path, default=ROOT / "dataset/MM-Food-100K/captions_cleaned.txt")
     parser.add_argument("--siglip-model", default=DEFAULT_SIGLIP_MODEL)
     parser.add_argument("--siglip-pretrained", default=DEFAULT_SIGLIP_PRETRAINED)
+    parser.add_argument(
+        "--siglip-backend",
+        choices=("auto", "pytorch", "onnxruntime", "tensorrt", "tensorrt_engine", "cuda", "cpu"),
+        default="pytorch",
+        help=(
+            "SigLIP2 runtime. pytorch keeps OpenCLIP. onnxruntime uses the ONNX CPU provider. "
+            "cuda and tensorrt use ONNX Runtime GPU providers when available. "
+            "tensorrt_engine loads a serialized visual TensorRT engine and requires a text-cache hit. "
+            "auto uses TensorRT/CUDA ONNX only when local ONNX files and providers are present."
+        ),
+    )
+    parser.add_argument("--siglip-onnx-dir", type=Path, default=DEFAULT_SIGLIP_ONNX_DIR)
+    parser.add_argument("--siglip-trt-cache-dir", type=Path, default=DEFAULT_SIGLIP_TRT_CACHE_DIR)
+    parser.add_argument("--siglip-trt-engine", type=Path, default=DEFAULT_SIGLIP_TRT_ENGINE)
+    parser.add_argument(
+        "--siglip-torch-dtype",
+        default="auto",
+        choices=("auto", "float16", "bfloat16", "float32"),
+        help="Torch dtype used only by PyTorch SigLIP2. auto follows --torch-dtype.",
+    )
     parser.add_argument(
         "--vlm-model",
         "--qwen-model",
@@ -200,33 +252,40 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--torch-dtype", default="float16", choices=("float16", "bfloat16", "float32"))
     parser.add_argument(
         "--candidate-list-mode",
-        choices=("fixed_topk", "dynamic_relative_delta"),
+        choices=("fixed_topk", "dynamic_relative_delta", "legacy_siglip_qwen"),
         default="fixed_topk",
         help=(
             "How to build the SigLIP2 candidate list. fixed_topk keeps --top-k labels. "
-            "dynamic_relative_delta keeps labels close to the top SigLIP2 score, clamped by "
-            "--dynamic-candidate-min-k and --dynamic-candidate-max-k."
+            "dynamic_relative_delta keeps labels close to the top SigLIP2 score, then "
+            "uses the top1/top2 gap to keep confident images near the lower bound. "
+            "legacy_siglip_qwen reproduces the archived qwen3 sparse-output candidate sizing."
         ),
     )
     parser.add_argument(
         "--dynamic-candidate-relative-delta",
         type=float,
-        default=0.5,
-        help="For dynamic_relative_delta, keep scores >= top_score - abs(top_score) * this value.",
+        default=0.4,
+        help="For dynamic_relative_delta, initial recall window is scores >= top_score - abs(top_score) * this value.",
     )
     parser.add_argument(
         "--dynamic-candidate-min-k",
         type=int,
-        default=12,
+        default=5,
         help="Minimum candidate count for dynamic_relative_delta.",
     )
     parser.add_argument(
         "--dynamic-candidate-max-k",
         type=int,
-        default=150,
+        default=50,
         help="Maximum candidate count for dynamic_relative_delta. Use 0 for all labels.",
     )
     parser.add_argument("--top-k", type=int, default=20)
+    parser.add_argument("--legacy-single-top-k", type=int, default=LEGACY_TASK1_SINGLE_TOPK)
+    parser.add_argument("--legacy-top-k-step", type=int, default=LEGACY_TASK1_TOPK_STEP)
+    parser.add_argument("--legacy-max-top-k-candidates", type=int, default=LEGACY_TASK1_MAX_TOPK_CANDIDATES)
+    parser.add_argument("--legacy-count-rank-depth", type=int, default=LEGACY_TASK1_COUNT_RANK_DEPTH)
+    parser.add_argument("--legacy-count-threshold", type=float, default=LEGACY_TASK1_COUNT_THRESHOLD)
+    parser.add_argument("--legacy-count-delta", type=float, default=LEGACY_TASK1_COUNT_DELTA)
     parser.add_argument(
         "--selector",
         choices=("topk", "threshold", "top_delta", "top_ratio", "threshold_delta", "threshold_ratio"),
@@ -238,6 +297,18 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--selector-ratio", type=float, default=0.85)
     parser.add_argument("--selector-max-labels", type=int, default=6)
     parser.add_argument("--selector-score-mode", choices=("raw", "row_z", "row_minmax"), default="row_minmax")
+    parser.add_argument(
+        "--final-selection-scope",
+        choices=("candidates", "global"),
+        default="candidates",
+        help="Select final labels from the VLM candidate list or from the global label ranking after fusion.",
+    )
+    parser.add_argument(
+        "--final-rank-depth",
+        type=int,
+        default=20,
+        help="Number of globally ranked labels considered when --final-selection-scope global is used.",
+    )
     parser.add_argument("--visual-weight", type=float, default=0.60)
     parser.add_argument("--qwen-weight", type=float, default=0.40)
     parser.add_argument(
@@ -252,14 +323,16 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--qwen-reducer", choices=("max", "mean"), default="max")
     parser.add_argument(
         "--vlm-prompt-mode",
-        choices=("confidence", "count_select", "aligned_count_select"),
-        default="count_select",
+        choices=("confidence", "count_select", "aligned_count_select", "present_possible"),
+        default="confidence",
         help=(
+            "confidence keeps the original one-pass candidate confidence prompt. "
+            "present_possible uses the archived Qwen sparse-output prompt returning "
+            "present and possible candidate IDs. "
             "count_select asks the VLM once to return a visible ingredient count "
             "and selected SigLIP candidate IDs capped by that count. "
             "aligned_count_select counts only visible ingredients represented in the candidate list "
-            "and reports unlisted visible ingredients separately. "
-            "confidence keeps the original one-pass candidate confidence prompt."
+            "and reports unlisted visible ingredients separately."
         ),
     )
     parser.add_argument(
@@ -304,12 +377,25 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument("--text-cache", type=Path, default=ROOT / "outputs/cache/orin_siglip2_text_feats_cache.npz")
     parser.add_argument("--no-text-cache", action="store_true")
+    parser.add_argument(
+        "--text-cache-require-hit",
+        action="store_true",
+        help="Fail if --text-cache cannot be loaded. This is automatic for --siglip-backend tensorrt_engine.",
+    )
     parser.add_argument("--mock-qwen-json", default="", help="Skip Qwen and use this JSON for parser tests.")
     parser.add_argument("--output-dir", type=Path, default=DEFAULT_OUTPUT_DIR)
     parser.add_argument("--output-json", type=Path, default=None)
     parser.add_argument("--predictions-csv", type=Path, default=None)
+    parser.add_argument(
+        "--checkpoint-every",
+        type=int,
+        default=0,
+        help="Write partial JSON/CSV outputs every N evaluated images. 0 disables partial checkpoints.",
+    )
     parser.add_argument("--measure", action="store_true", help="Add benchmark latency, throughput, power, and energy summary to eval output.")
     parser.add_argument("--measure-power", action="store_true", help="Sample Jetson tegrastats power during the per-image inference loop.")
+    parser.add_argument("--measure-ram", action="store_true", help="Sample process-tree and system RAM during the per-image inference loop.")
+    parser.add_argument("--ram-sample-interval-ms", type=int, default=500)
     parser.add_argument("--power-sample-interval-ms", type=int, default=200)
     parser.add_argument("--w-config", default="", help="Power-budget label for the run, for example 15W, 30W, or 50W.")
     parser.add_argument(
@@ -325,9 +411,41 @@ def parse_args() -> argparse.Namespace:
         help="Override router top-k for expert counting. Default uses the model/layer config.",
     )
     args = parser.parse_args()
+    apply_task1_logic_preset(args)
     if getattr(args, "vlm_backend", "transformers") == "edgellm":
         args.vlm_family = "qwen"
     return args
+
+
+def apply_task1_logic_preset(args: argparse.Namespace) -> None:
+    if str(getattr(args, "task1_logic", "current")) != "legacy_siglip_qwen":
+        return
+
+    if not bool(getattr(args, "legacy_keep_candidate_list", False)):
+        args.candidate_list_mode = "legacy_siglip_qwen"
+        args.top_k = 20
+    args.vlm_prompt_mode = "present_possible"
+    args.qwen_max_new_tokens = LEGACY_TASK1_QWEN_MAX_NEW_TOKENS
+    args.qwen_min_pixels = 0
+    args.qwen_max_pixels = 512 * 512
+    args.visual_weight = 0.25
+    args.qwen_weight = 0.75
+    args.qwen_possible_weight = 0.0
+    args.qwen_reducer = "max"
+    args.selector = "threshold_ratio"
+    args.selector_score_mode = "row_z"
+    args.selector_threshold = 3.5
+    args.selector_ratio = 0.85
+    args.selector_max_labels = 7
+    args.final_selection_scope = "global"
+    args.final_rank_depth = 20
+    args.skip_vlm_rel_gap_threshold = 0.25
+    args.skip_vlm_visual_selector = "top_ratio"
+    args.skip_vlm_visual_selector_threshold = 0.0
+    args.skip_vlm_visual_selector_delta = 0.0
+    args.skip_vlm_visual_selector_ratio = 0.85
+    args.skip_vlm_visual_selector_max_labels = 3
+    args.skip_vlm_visual_selector_score_mode = "raw"
 
 
 def normalize_text(value: str) -> str:
@@ -457,6 +575,128 @@ def score_view(scores: np.ndarray, mode: str) -> np.ndarray:
     raise ValueError(f"Unsupported score mode: {mode}")
 
 
+def read_proc_status_kib(pid: int, key: str) -> int:
+    try:
+        for line in Path(f"/proc/{pid}/status").read_text(encoding="utf-8", errors="ignore").splitlines():
+            if line.startswith(f"{key}:"):
+                parts = line.split()
+                return int(parts[1]) if len(parts) >= 2 else 0
+    except Exception:
+        return 0
+    return 0
+
+
+def process_children_by_parent() -> dict[int, list[int]]:
+    children: dict[int, list[int]] = {}
+    for stat_path in Path("/proc").glob("[0-9]*/stat"):
+        try:
+            text = stat_path.read_text(encoding="utf-8", errors="ignore")
+            after_name = text.rsplit(")", 1)[1].strip().split()
+            ppid = int(after_name[1])
+            pid = int(stat_path.parent.name)
+        except Exception:
+            continue
+        children.setdefault(ppid, []).append(pid)
+    return children
+
+
+def process_tree_pids(root_pid: int) -> list[int]:
+    children = process_children_by_parent()
+    seen: set[int] = set()
+    stack = [root_pid]
+    while stack:
+        pid = stack.pop()
+        if pid in seen:
+            continue
+        seen.add(pid)
+        stack.extend(children.get(pid, []))
+    return sorted(seen)
+
+
+def process_tree_rss_mib(root_pid: int) -> float:
+    kib = sum(read_proc_status_kib(pid, "VmRSS") for pid in process_tree_pids(root_pid))
+    return kib / 1024.0
+
+
+def system_memory_used_mib() -> tuple[float, float, float]:
+    values: dict[str, int] = {}
+    try:
+        for line in Path("/proc/meminfo").read_text(encoding="utf-8", errors="ignore").splitlines():
+            parts = line.split()
+            if len(parts) >= 2:
+                values[parts[0].rstrip(":")] = int(parts[1])
+    except Exception:
+        return 0.0, 0.0, 0.0
+    total = values.get("MemTotal", 0)
+    available = values.get("MemAvailable", 0)
+    used = max(0, total - available)
+    return used / 1024.0, total / 1024.0, available / 1024.0
+
+
+class MemoryMonitor:
+    def __init__(self, enabled: bool, interval_ms: int = 500) -> None:
+        self.enabled = bool(enabled)
+        self.interval_sec = max(0.05, float(interval_ms) / 1000.0)
+        self.pid = os.getpid()
+        self.samples: list[dict[str, float]] = []
+        self._stop = threading.Event()
+        self._thread: threading.Thread | None = None
+        self.baseline: dict[str, float] = {}
+
+    def sample(self) -> dict[str, float]:
+        system_used, system_total, system_available = system_memory_used_mib()
+        return {
+            "time_sec": time.perf_counter(),
+            "process_tree_rss_mib": process_tree_rss_mib(self.pid),
+            "system_used_mib": system_used,
+            "system_total_mib": system_total,
+            "system_available_mib": system_available,
+        }
+
+    def start(self) -> None:
+        if not self.enabled:
+            return
+        self.baseline = self.sample()
+        self.samples = [dict(self.baseline)]
+        self._stop.clear()
+        self._thread = threading.Thread(target=self._run, daemon=True)
+        self._thread.start()
+
+    def _run(self) -> None:
+        while not self._stop.wait(self.interval_sec):
+            self.samples.append(self.sample())
+
+    def stop(self) -> dict[str, Any]:
+        if not self.enabled:
+            return {"enabled": False}
+        self._stop.set()
+        if self._thread is not None:
+            self._thread.join(timeout=max(1.0, self.interval_sec * 2.0))
+        self.samples.append(self.sample())
+        process_values = [sample["process_tree_rss_mib"] for sample in self.samples]
+        system_values = [sample["system_used_mib"] for sample in self.samples]
+        baseline_process = float(self.baseline.get("process_tree_rss_mib", process_values[0] if process_values else 0.0))
+        baseline_system = float(self.baseline.get("system_used_mib", system_values[0] if system_values else 0.0))
+        peak_process = max(process_values) if process_values else baseline_process
+        peak_system = max(system_values) if system_values else baseline_system
+        last = self.samples[-1] if self.samples else {}
+        return {
+            "enabled": True,
+            "sample_count": len(self.samples),
+            "interval_ms": int(self.interval_sec * 1000),
+            "baseline_process_tree_rss_mib": baseline_process,
+            "peak_process_tree_rss_mib": peak_process,
+            "delta_process_tree_rss_mib": peak_process - baseline_process,
+            "final_process_tree_rss_mib": float(last.get("process_tree_rss_mib", 0.0)),
+            "baseline_system_used_mib": baseline_system,
+            "peak_system_used_mib": peak_system,
+            "delta_system_used_mib": peak_system - baseline_system,
+            "final_system_used_mib": float(last.get("system_used_mib", 0.0)),
+            "system_total_mib": float(last.get("system_total_mib", 0.0)),
+            "system_available_mib": float(last.get("system_available_mib", 0.0)),
+        }
+
+
 def sha256_text(values: list[str]) -> str:
     digest = hashlib.sha256()
     for value in values:
@@ -492,6 +732,8 @@ class OpenCLIPSigLIP2Embedder:
             "bfloat16": self.torch.bfloat16,
             "float32": self.torch.float32,
         }[torch_dtype]
+        self.torch_dtype = torch_dtype
+        self.autocast_enabled = self.device.type == "cuda" and torch_dtype != "float32"
         pretrained_arg = pretrained or None
         model_source = resolve_open_clip_source(model_name)
         if model_source != model_name:
@@ -500,6 +742,10 @@ class OpenCLIPSigLIP2Embedder:
         self.model = model.eval()
         self.preprocess = preprocess
         self.tokenizer = open_clip.get_tokenizer(model_source)
+        self.backend = "pytorch"
+        self.onnx_provider = None
+        self.onnx_dir = None
+        self.session_providers: list[str] = []
 
     def encode_texts(self, prompts: list[str], batch_size: int = 64) -> np.ndarray:
         chunks: list[np.ndarray] = []
@@ -507,7 +753,7 @@ class OpenCLIPSigLIP2Embedder:
             for start in range(0, len(prompts), batch_size):
                 batch = prompts[start : start + batch_size]
                 tokens = self.tokenizer(batch).to(self.device)
-                with self.torch.autocast(device_type=self.device.type, dtype=self.autocast_dtype, enabled=self.device.type == "cuda"):
+                with self.torch.autocast(device_type=self.device.type, dtype=self.autocast_dtype, enabled=self.autocast_enabled):
                     feats = self.model.encode_text(tokens)
                 feats = feats / feats.norm(dim=-1, keepdim=True).clamp_min(1e-12)
                 chunks.append(feats.float().cpu().numpy())
@@ -516,10 +762,256 @@ class OpenCLIPSigLIP2Embedder:
     def encode_image(self, image: Image.Image) -> np.ndarray:
         tensor = self.preprocess(image).unsqueeze(0).to(self.device)
         with self.torch.inference_mode():
-            with self.torch.autocast(device_type=self.device.type, dtype=self.autocast_dtype, enabled=self.device.type == "cuda"):
+            with self.torch.autocast(device_type=self.device.type, dtype=self.autocast_dtype, enabled=self.autocast_enabled):
                 feats = self.model.encode_image(tensor)
             feats = feats / feats.norm(dim=-1, keepdim=True).clamp_min(1e-12)
         return normalize_vector(feats.float().cpu().numpy()[0])
+
+
+class ONNXSigLIP2Embedder:
+    def __init__(
+        self,
+        model_name: str,
+        onnx_dir: Path,
+        backend: str,
+        trt_cache_dir: Path,
+        image_size: int = 384,
+    ) -> None:
+        try:
+            import onnxruntime as ort
+            import open_clip
+        except Exception as exc:
+            raise RuntimeError("ONNX SigLIP2 requires onnxruntime and open_clip_torch.") from exc
+
+        self.backend = backend
+        self.onnx_provider = backend
+        self.onnx_dir = onnx_dir.expanduser()
+        self.trt_cache_dir = trt_cache_dir.expanduser()
+        self.image_size = int(image_size)
+        self.ort = ort
+        self.tokenizer = open_clip.get_tokenizer(resolve_open_clip_source(model_name))
+        self._text_session: Any | None = None
+
+        visual_path = self.onnx_dir / "visual.onnx"
+        if not visual_path.exists():
+            raise FileNotFoundError(f"Missing SigLIP2 ONNX visual model: {visual_path}")
+        print(f"Using ONNX SigLIP2 visual model: {visual_path}")
+        self.visual_session = self._make_session(visual_path)
+        self.session_providers = self.visual_session.get_providers()
+        print(f"ONNX SigLIP2 visual providers: {self.session_providers}")
+
+    def _session_options(self) -> Any:
+        options = self.ort.SessionOptions()
+        options.graph_optimization_level = self.ort.GraphOptimizationLevel.ORT_ENABLE_ALL
+        options.intra_op_num_threads = 4
+        options.inter_op_num_threads = 1
+        return options
+
+    def _providers(self) -> list[Any]:
+        available = set(self.ort.get_available_providers())
+        if self.backend in {"onnxruntime", "cpu"}:
+            return ["CPUExecutionProvider"]
+        if self.backend == "cuda":
+            if "CUDAExecutionProvider" not in available:
+                raise RuntimeError("CUDAExecutionProvider is not available in this ONNX Runtime install.")
+            return [("CUDAExecutionProvider", {"device_id": 0}), "CPUExecutionProvider"]
+        if self.backend == "tensorrt":
+            if "TensorrtExecutionProvider" not in available:
+                raise RuntimeError("TensorrtExecutionProvider is not available in this ONNX Runtime install.")
+            self.trt_cache_dir.mkdir(parents=True, exist_ok=True)
+            return [
+                (
+                    "TensorrtExecutionProvider",
+                    {
+                        "device_id": 0,
+                        "trt_fp16_enable": True,
+                        "trt_engine_cache_enable": True,
+                        "trt_engine_cache_path": str(self.trt_cache_dir),
+                        "trt_timing_cache_enable": True,
+                        "trt_timing_cache_path": str(self.trt_cache_dir),
+                    },
+                ),
+                ("CUDAExecutionProvider", {"device_id": 0}),
+                "CPUExecutionProvider",
+            ]
+        raise ValueError(f"Unsupported SigLIP ONNX backend: {self.backend}")
+
+    def _make_session(self, model_path: Path) -> Any:
+        return self.ort.InferenceSession(
+            str(model_path),
+            sess_options=self._session_options(),
+            providers=self._providers(),
+        )
+
+    def _get_text_session(self) -> Any:
+        if self._text_session is None:
+            text_path = self.onnx_dir / "text.onnx"
+            if not text_path.exists():
+                raise FileNotFoundError(f"Missing SigLIP2 ONNX text model: {text_path}")
+            print(f"Using ONNX SigLIP2 text model: {text_path}")
+            self._text_session = self._make_session(text_path)
+        return self._text_session
+
+    def encode_texts(self, prompts: list[str], batch_size: int = 64) -> np.ndarray:
+        session = self._get_text_session()
+        chunks: list[np.ndarray] = []
+        for start in range(0, len(prompts), batch_size):
+            batch = prompts[start : start + batch_size]
+            tokens = self.tokenizer(batch).cpu().numpy().astype(np.int64)
+            chunks.append(session.run(None, {"input_ids": tokens})[0])
+        return normalize_rows(np.concatenate(chunks, axis=0))
+
+    def encode_image(self, image: Image.Image) -> np.ndarray:
+        pixel_values = self.preprocess_image(image)
+        feats = self.visual_session.run(None, {"pixel_values": pixel_values})[0]
+        return normalize_vector(feats[0])
+
+    def preprocess_image(self, image: Image.Image) -> np.ndarray:
+        resampling = getattr(Image, "Resampling", Image).BICUBIC
+        image = image.convert("RGB").resize((self.image_size, self.image_size), resampling)
+        array = np.asarray(image, dtype=np.float32) / 255.0
+        array = (array - 0.5) / 0.5
+        return np.transpose(array, (2, 0, 1))[None, ...].astype(np.float32)
+
+
+class TensorRTEngineSigLIP2VisualEmbedder:
+    def __init__(self, engine_path: Path, image_size: int = 384) -> None:
+        self.engine_path = engine_path.expanduser().resolve()
+        if not self.engine_path.exists():
+            raise FileNotFoundError(f"Missing SigLIP2 TensorRT visual engine: {self.engine_path}")
+        self.torch = require_torch()
+        if not self.torch.cuda.is_available():
+            raise RuntimeError("The TensorRT visual engine backend requires CUDA.")
+        try:
+            import tensorrt as trt
+        except Exception:
+            system_site = "/usr/lib/python3.10/dist-packages"
+            if system_site not in sys.path:
+                sys.path.append(system_site)
+            try:
+                import tensorrt as trt
+            except Exception as exc:
+                raise RuntimeError("TensorRT Python bindings are required for --siglip-backend tensorrt_engine.") from exc
+
+        self.trt = trt
+        self.backend = "tensorrt_engine"
+        self.onnx_provider = None
+        self.onnx_dir = None
+        self.session_providers: list[str] = []
+        self.image_size = int(image_size)
+        self.logger = trt.Logger(trt.Logger.WARNING)
+        self.runtime = trt.Runtime(self.logger)
+        self.engine = self.runtime.deserialize_cuda_engine(self.engine_path.read_bytes())
+        if self.engine is None:
+            raise RuntimeError(f"Could not deserialize TensorRT engine: {self.engine_path}")
+        self.context = self.engine.create_execution_context()
+        self.input_name = ""
+        self.output_name = ""
+        for idx in range(self.engine.num_io_tensors):
+            name = self.engine.get_tensor_name(idx)
+            mode = self.engine.get_tensor_mode(name)
+            if mode == trt.TensorIOMode.INPUT:
+                self.input_name = name
+            elif mode == trt.TensorIOMode.OUTPUT:
+                self.output_name = name
+        if not self.input_name or not self.output_name:
+            raise RuntimeError(f"Could not identify input/output tensors in {self.engine_path}")
+        self.context.set_input_shape(self.input_name, (1, 3, self.image_size, self.image_size))
+        output_shape = tuple(int(dim) for dim in self.context.get_tensor_shape(self.output_name))
+        if not output_shape or any(dim <= 0 for dim in output_shape):
+            output_shape = (1, 1536)
+        self.output_shape = output_shape
+        print(f"Using TensorRT SigLIP2 visual engine: {self.engine_path}")
+
+    def encode_texts(self, prompts: list[str], batch_size: int = 64) -> np.ndarray:
+        del prompts, batch_size
+        raise RuntimeError(
+            "--siglip-backend tensorrt_engine loads only the visual encoder. "
+            "Use --text-cache with --text-cache-require-hit for precomputed text embeddings."
+        )
+
+    def preprocess_image_tensor(self, image: Image.Image) -> Any:
+        resampling = getattr(Image, "Resampling", Image).BICUBIC
+        image = image.convert("RGB").resize((self.image_size, self.image_size), resampling)
+        raw = bytearray(image.tobytes())
+        try:
+            tensor = self.torch.frombuffer(raw, dtype=self.torch.uint8)
+        except Exception:
+            storage = self.torch.ByteStorage.from_buffer(raw)
+            tensor = self.torch.ByteTensor(storage)
+        tensor = tensor.reshape(self.image_size, self.image_size, 3).permute(2, 0, 1).float()
+        tensor = (tensor / 255.0 - 0.5) / 0.5
+        return tensor.unsqueeze(0).contiguous().cuda(non_blocking=True)
+
+    def encode_image(self, image: Image.Image) -> np.ndarray:
+        tensor = self.preprocess_image_tensor(image)
+        output = self.torch.empty(self.output_shape, device="cuda", dtype=self.torch.float32)
+        self.context.set_tensor_address(self.input_name, int(tensor.data_ptr()))
+        self.context.set_tensor_address(self.output_name, int(output.data_ptr()))
+        stream = self.torch.cuda.current_stream()
+        ok = self.context.execute_async_v3(stream_handle=stream.cuda_stream)
+        if not ok:
+            raise RuntimeError("TensorRT SigLIP2 visual engine execution failed.")
+        stream.synchronize()
+        return normalize_vector(output.float().cpu().numpy()[0])
+
+
+def resolve_siglip_backend(args: argparse.Namespace, image_size: int = 384) -> str:
+    requested = str(getattr(args, "siglip_backend", "pytorch"))
+    if requested in {"pytorch", "onnxruntime", "tensorrt", "tensorrt_engine", "cuda", "cpu"}:
+        return requested
+    if requested != "auto":
+        raise ValueError(f"Unsupported SigLIP backend: {requested}")
+    onnx_dir = Path(getattr(args, "siglip_onnx_dir", DEFAULT_SIGLIP_ONNX_DIR)).expanduser()
+    if int(image_size) != 384 or not (onnx_dir / "visual.onnx").exists() or not (onnx_dir / "text.onnx").exists():
+        return "pytorch"
+    try:
+        import onnxruntime as ort
+    except Exception:
+        return "pytorch"
+    providers = set(ort.get_available_providers())
+    if "TensorrtExecutionProvider" in providers:
+        return "tensorrt"
+    if "CUDAExecutionProvider" in providers:
+        return "cuda"
+    return "pytorch"
+
+
+def siglip_torch_dtype(args: argparse.Namespace) -> str:
+    value = str(getattr(args, "siglip_torch_dtype", "auto"))
+    if value == "auto":
+        return str(args.torch_dtype)
+    return value
+
+
+def build_siglip2_embedder(args: argparse.Namespace, image_size: int = 384) -> Any:
+    backend = resolve_siglip_backend(args, image_size=image_size)
+    if backend == "tensorrt_engine":
+        if int(image_size) != 384:
+            raise ValueError("The SigLIP2 TensorRT engine export is fixed at image size 384.")
+        return TensorRTEngineSigLIP2VisualEmbedder(args.siglip_trt_engine, image_size=image_size)
+    if backend in {"onnxruntime", "tensorrt", "cuda", "cpu"}:
+        if int(image_size) != 384:
+            raise ValueError("The SigLIP2 ONNX export is fixed at image size 384.")
+        return ONNXSigLIP2Embedder(
+            args.siglip_model,
+            args.siglip_onnx_dir,
+            backend,
+            args.siglip_trt_cache_dir,
+            image_size=image_size,
+        )
+    return OpenCLIPSigLIP2Embedder(args.siglip_model, args.siglip_pretrained, args.device, siglip_torch_dtype(args))
+
+
+def siglip_runtime_info(args: argparse.Namespace, embedder: Any) -> dict[str, Any]:
+    return {
+        "siglip_backend": getattr(embedder, "backend", "pytorch"),
+        "siglip_onnx_dir": str(getattr(embedder, "onnx_dir", "") or "") or None,
+        "siglip_trt_engine": str(getattr(embedder, "engine_path", "") or "") or None,
+        "siglip_onnx_provider": getattr(embedder, "onnx_provider", None),
+        "siglip_session_providers": getattr(embedder, "session_providers", []),
+        "siglip_torch_dtype": getattr(embedder, "torch_dtype", None),
+    }
 
 
 class MoeExpertUsageTracker:
@@ -696,6 +1188,7 @@ def load_or_build_text_embeddings(
     pretrained: str,
     cache_path: Path,
     use_cache: bool,
+    require_cache_hit: bool = False,
 ) -> tuple[np.ndarray, dict[str, Any]]:
     label_hash = sha256_text(labels)
     cache_info = {"enabled": bool(use_cache), "path": str(cache_path), "hit": False, "label_hash": label_hash}
@@ -712,6 +1205,9 @@ def load_or_build_text_embeddings(
                 return normalize_rows(data["text_embeddings"]), cache_info
         except Exception as exc:
             cache_info["load_warning"] = str(exc)
+    if require_cache_hit:
+        reason = cache_info.get("load_warning", "cache_missing_or_metadata_mismatch" if use_cache else "cache_disabled")
+        raise RuntimeError(f"Text embedding cache was required but not usable: {cache_path}. Reason: {reason}")
     prompts = [f"{LABEL_PREFIX}{label}" for label in labels]
     text_embeddings = embedder.encode_texts(prompts)
     if use_cache:
@@ -728,12 +1224,56 @@ def load_or_build_text_embeddings(
     return text_embeddings, cache_info
 
 
+def siglip_text_cache_model_key(args: argparse.Namespace, embedder: Any) -> str:
+    backend = getattr(embedder, "backend", "pytorch")
+    if backend == "tensorrt_engine":
+        return f"{args.siglip_model}|pytorch|"
+    dtype = getattr(embedder, "torch_dtype", "")
+    return f"{args.siglip_model}|{backend}|{getattr(embedder, 'onnx_dir', '') or ''}|{dtype}"
+
+
 def build_candidates(labels: list[str], visual_scores: np.ndarray, top_k: int) -> list[Candidate]:
     order = np.argsort(-visual_scores)[: min(top_k, len(labels))]
     return [
         Candidate(rank=rank, label_id=int(label_id), label=labels[int(label_id)], visual_score=float(visual_scores[int(label_id)]))
         for rank, label_id in enumerate(order, start=1)
     ]
+
+
+def task1_dynamic_gap_cap(sorted_scores: np.ndarray, min_k: int, max_k: int) -> tuple[int, dict[str, Any]]:
+    if sorted_scores.shape[0] <= 1:
+        return min_k, {
+            "top_gap": None,
+            "top_rel_gap": None,
+            "gap_cap": min_k,
+        }
+
+    top_score = float(sorted_scores[0])
+    second_score = float(sorted_scores[1])
+    top_gap = top_score - second_score
+    top_rel_gap = top_gap / max(abs(top_score), 1e-6)
+
+    if top_rel_gap >= 0.45:
+        target = 5
+    elif top_rel_gap >= 0.30:
+        target = 8
+    elif top_rel_gap >= 0.18:
+        target = 12
+    elif top_rel_gap >= 0.10:
+        target = 16
+    elif top_rel_gap >= 0.05:
+        target = 24
+    elif top_rel_gap >= 0.02:
+        target = 35
+    else:
+        target = 50
+
+    gap_cap = min(max(target, min_k), max_k)
+    return gap_cap, {
+        "top_gap": top_gap,
+        "top_rel_gap": top_rel_gap,
+        "gap_cap": gap_cap,
+    }
 
 
 def candidate_count_for_scores(visual_scores: np.ndarray, args: argparse.Namespace) -> tuple[int, dict[str, Any]]:
@@ -751,6 +1291,30 @@ def candidate_count_for_scores(visual_scores: np.ndarray, args: argparse.Namespa
             "effective_k": count,
         }
 
+    if mode == "legacy_siglip_qwen":
+        rank_depth = min(max(1, int(args.legacy_count_rank_depth)), label_count)
+        z_scores = row_z_1d(scores)
+        top_vals = np.sort(z_scores)[::-1][:rank_depth]
+        count_mask = (top_vals >= float(args.legacy_count_threshold)) & (
+            top_vals >= float(top_vals[0]) - float(args.legacy_count_delta)
+        )
+        estimated_count = int(np.clip(int(count_mask.sum()), 1, rank_depth))
+        single_topk = max(1, int(args.legacy_single_top_k))
+        topk_step = max(0, int(args.legacy_top_k_step))
+        max_topk = min(max(1, int(args.legacy_max_top_k_candidates)), label_count)
+        count = int(np.clip(single_topk + topk_step * (estimated_count - 1), 1, max_topk))
+        return count, {
+            "mode": mode,
+            "single_top_k": single_topk,
+            "top_k_step": topk_step,
+            "max_top_k_candidates": max_topk,
+            "count_rank_depth": rank_depth,
+            "count_threshold": float(args.legacy_count_threshold),
+            "count_delta": float(args.legacy_count_delta),
+            "estimated_visible_count": estimated_count,
+            "effective_k": count,
+        }
+
     if mode == "dynamic_relative_delta":
         relative_delta = float(args.dynamic_candidate_relative_delta)
         if relative_delta < 0.0:
@@ -760,10 +1324,13 @@ def candidate_count_for_scores(visual_scores: np.ndarray, args: argparse.Namespa
         max_k = label_count if raw_max_k <= 0 else min(max(1, raw_max_k), label_count)
         if min_k > max_k:
             raise ValueError("--dynamic-candidate-min-k must be <= --dynamic-candidate-max-k")
-        top_score = float(scores.max())
+        sorted_scores = np.sort(scores)[::-1]
+        top_score = float(sorted_scores[0])
         threshold = top_score - abs(top_score) * relative_delta
         raw_count = int((scores >= threshold).sum())
-        count = min(max(raw_count, min_k), max_k)
+        gap_cap, gap_policy = task1_dynamic_gap_cap(sorted_scores, min_k, max_k)
+        count = min(max(raw_count, min_k), gap_cap)
+        count = min(max(count, min_k), max_k)
         return count, {
             "mode": mode,
             "relative_delta": relative_delta,
@@ -772,6 +1339,7 @@ def candidate_count_for_scores(visual_scores: np.ndarray, args: argparse.Namespa
             "top_score": top_score,
             "score_threshold": threshold,
             "raw_dynamic_k": raw_count,
+            **gap_policy,
             "effective_k": count,
         }
 
@@ -795,6 +1363,29 @@ def build_qwen_prompt(candidates: list[Candidate]) -> str:
         'Output format example: {"1":2,"2":0,"3":1}\n\n'
         "Candidate ingredients:\n"
         f"{lines}"
+    )
+
+
+def build_present_possible_prompt(candidates: list[Candidate]) -> str:
+    candidate_lines = "\n".join(f"{candidate.rank}. {candidate.label}" for candidate in candidates)
+    return (
+        "Classify each candidate ingredient by direct visual evidence in this meal image.\n\n"
+        "Use this confidence scale:\n"
+        "2 = clearly visible as a physical food item or ingredient\n"
+        "1 = possibly visible, partially hidden, ambiguous, or only weakly supported\n"
+        "0 = not visible\n\n"
+        "Rules:\n"
+        "- Choose only from the candidate IDs below. Do not invent labels or use synonyms.\n"
+        "- Do not infer recipe ingredients, fillings, sauces, seasonings, or cuisine context unless they are directly visible.\n"
+        "- For dish names, preparations, or specific variants, use 2 only when that exact visual form is clear.\n"
+        "- If two candidates are similar and the image does not clearly distinguish them, put the uncertain candidate in possible, not present.\n"
+        "- Return IDs using the 1-based numbers in the candidate list.\n"
+        "- Omit all 0 items.\n\n"
+        "Return only valid JSON with exactly these two keys and no markdown. Replace IDs with integer arrays:\n"
+        '{"present":[1,4],"possible":[2]}\n'
+        'If nothing is visible, return: {"present":[],"possible":[]}\n\n'
+        "Candidate ingredients:\n"
+        f"{candidate_lines}"
     )
 
 
@@ -942,7 +1533,10 @@ class VisionLanguageScorer:
 
         processor_kwargs: dict[str, Any] = {"trust_remote_code": True}
         if self.family == "qwen":
-            processor_kwargs.update({"min_pixels": min_pixels, "max_pixels": max_pixels})
+            if int(min_pixels) > 0:
+                processor_kwargs["min_pixels"] = int(min_pixels)
+            if int(max_pixels) > 0:
+                processor_kwargs["max_pixels"] = int(max_pixels)
         model_kwargs: dict[str, Any] = {
             "torch_dtype": dtype,
             "device_map": "auto" if device == "cuda" else None,
@@ -972,19 +1566,48 @@ class VisionLanguageScorer:
             else:
                 print(f"MoE expert usage tracking warning: {self.moe_tracker.warning}")
 
-    def score(self, image_path: Path, prompt: str) -> str:
+    def score(
+        self,
+        image_path: Path,
+        prompt: str,
+        *,
+        max_new_tokens: int | None = None,
+        min_pixels: int | None = None,
+        max_pixels: int | None = None,
+    ) -> str:
         if self.family == "qwen":
-            return self._score_qwen(image_path, prompt)
-        return self._score_generic(image_path, prompt)
+            return self._score_qwen(
+                image_path,
+                prompt,
+                max_new_tokens=max_new_tokens,
+                min_pixels=min_pixels,
+                max_pixels=max_pixels,
+            )
+        return self._score_generic(image_path, prompt, max_new_tokens=max_new_tokens)
 
-    def _score_qwen(self, image_path: Path, prompt: str) -> str:
+    def _score_qwen(
+        self,
+        image_path: Path,
+        prompt: str,
+        *,
+        max_new_tokens: int | None = None,
+        min_pixels: int | None = None,
+        max_pixels: int | None = None,
+    ) -> str:
         if self.process_vision_info is None:
             raise RuntimeError("Qwen preprocessing was not initialized")
+        image_item: dict[str, Any] = {"type": "image", "image": str(image_path)}
+        effective_min_pixels = self.min_pixels if min_pixels is None else int(min_pixels)
+        effective_max_pixels = self.max_pixels if max_pixels is None else int(max_pixels)
+        if effective_min_pixels > 0:
+            image_item["min_pixels"] = effective_min_pixels
+        if effective_max_pixels > 0:
+            image_item["max_pixels"] = effective_max_pixels
         messages = [
             {
                 "role": "user",
                 "content": [
-                    {"type": "image", "image": str(image_path), "min_pixels": self.min_pixels, "max_pixels": self.max_pixels},
+                    image_item,
                     {"type": "text", "text": prompt},
                 ],
             }
@@ -994,11 +1617,15 @@ class VisionLanguageScorer:
         inputs = self.processor(text=[text], images=image_inputs, videos=video_inputs, padding=True, return_tensors="pt")
         inputs = inputs.to(self.model.device)
         with self.torch.inference_mode():
-            generated = self.model.generate(**inputs, max_new_tokens=self.max_new_tokens, do_sample=False)
+            generated = self.model.generate(
+                **inputs,
+                max_new_tokens=self.max_new_tokens if max_new_tokens is None else int(max_new_tokens),
+                do_sample=False,
+            )
         trimmed = [out[len(inp) :] for inp, out in zip(inputs.input_ids, generated)]
         return self.processor.batch_decode(trimmed, skip_special_tokens=True, clean_up_tokenization_spaces=False)[0]
 
-    def _score_generic(self, image_path: Path, prompt: str) -> str:
+    def _score_generic(self, image_path: Path, prompt: str, *, max_new_tokens: int | None = None) -> str:
         image = Image.open(image_path).convert("RGB")
         messages = [
             {
@@ -1017,7 +1644,11 @@ class VisionLanguageScorer:
             return_tensors="pt",
         ).to(self.model.device)
         with self.torch.inference_mode():
-            generated = self.model.generate(**inputs, max_new_tokens=self.max_new_tokens, do_sample=False)
+            generated = self.model.generate(
+                **inputs,
+                max_new_tokens=self.max_new_tokens if max_new_tokens is None else int(max_new_tokens),
+                do_sample=False,
+            )
         input_len = int(inputs["input_ids"].shape[-1])
         trimmed = generated[:, input_len:]
         return self.processor.batch_decode(trimmed, skip_special_tokens=True, clean_up_tokenization_spaces=False)[0]
@@ -1180,6 +1811,71 @@ def parse_selected_candidate_ranks(raw_text: str, candidate_count: int, limit: i
     return selected, warnings, parsed
 
 
+def coerce_present_possible_ranks(value: Any, candidates: list[Candidate]) -> tuple[list[int], list[str]]:
+    if value is None:
+        return [], []
+    raw_items = value if isinstance(value, list) else [value]
+    lookup = {candidate.label.strip().lower(): candidate.rank for candidate in candidates}
+    selected: list[int] = []
+    warnings: list[str] = []
+    seen: set[int] = set()
+    for item in raw_items:
+        rank: int | None = None
+        if isinstance(item, (int, float)) and not isinstance(item, bool):
+            rank = int(item)
+        else:
+            text = str(item).strip().lower()
+            if re.fullmatch(r"\d+", text):
+                rank = int(text)
+            elif text in lookup:
+                rank = lookup[text]
+        if rank is None:
+            warnings.append(f"ignored_unresolved_candidate_{item}")
+            continue
+        if not 1 <= rank <= len(candidates):
+            warnings.append(f"ignored_out_of_range_candidate_{rank}")
+            continue
+        if rank in seen:
+            continue
+        selected.append(rank)
+        seen.add(rank)
+    return selected, warnings
+
+
+def parse_present_possible_confidences(
+    raw_text: str,
+    candidates: list[Candidate],
+) -> tuple[dict[int, int], list[int], list[int], list[str], Any | None]:
+    parsed, warning = extract_json_object(raw_text)
+    warnings: list[str] = []
+    if warning:
+        warnings.append(warning)
+    if parsed is None:
+        fallback = [int(value) for value in re.findall(r"\d+", str(raw_text or ""))]
+        parsed = None
+        present_ranks, present_warnings = coerce_present_possible_ranks(fallback, candidates)
+        possible_ranks: list[int] = []
+        warnings.extend(present_warnings)
+    elif isinstance(parsed, dict):
+        present_ranks, present_warnings = coerce_present_possible_ranks(parsed.get("present"), candidates)
+        possible_ranks, possible_warnings = coerce_present_possible_ranks(parsed.get("possible"), candidates)
+        warnings.extend(present_warnings)
+        warnings.extend(possible_warnings)
+    else:
+        warnings.append(f"unsupported_present_possible_payload_{type(parsed).__name__}")
+        present_ranks = []
+        possible_ranks = []
+
+    present_set = set(present_ranks)
+    possible_ranks = [rank for rank in possible_ranks if rank not in present_set]
+    confidences = {idx: 0 for idx in range(1, len(candidates) + 1)}
+    for rank in present_ranks:
+        confidences[rank] = 2
+    for rank in possible_ranks:
+        confidences[rank] = 1
+    return confidences, present_ranks, possible_ranks, warnings, parsed
+
+
 def parse_unlisted_visible(parsed: Any) -> list[str]:
     if not isinstance(parsed, dict):
         return []
@@ -1239,8 +1935,8 @@ def parse_qwen_confidences(raw_text: str, candidate_count: int) -> tuple[dict[in
     return confidences, warnings, parsed
 
 
-def select_final_candidates(
-    candidates: list[Candidate],
+def select_final_label_ids(
+    label_ids: list[int] | np.ndarray,
     selector_scores: np.ndarray,
     selector: str,
     k: int,
@@ -1249,7 +1945,9 @@ def select_final_candidates(
     ratio: float,
     max_labels: int,
 ) -> list[int]:
-    candidate_positions = np.asarray([candidate.label_id for candidate in candidates], dtype=np.int64)
+    candidate_positions = np.asarray(label_ids, dtype=np.int64)
+    if candidate_positions.size == 0:
+        return []
     ordered = candidate_positions[np.argsort(-selector_scores[candidate_positions])]
     vals = selector_scores[ordered]
     rank_cap = np.arange(len(vals)) < min(max_labels, len(vals))
@@ -1273,6 +1971,58 @@ def select_final_candidates(
     else:
         raise ValueError(f"Unsupported selector: {selector}")
     return [int(label_id) for label_id in ordered[mask]]
+
+
+def select_final_candidates(
+    candidates: list[Candidate],
+    selector_scores: np.ndarray,
+    selector: str,
+    k: int,
+    threshold: float,
+    delta: float,
+    ratio: float,
+    max_labels: int,
+) -> list[int]:
+    return select_final_label_ids(
+        [candidate.label_id for candidate in candidates],
+        selector_scores,
+        selector,
+        k,
+        threshold,
+        delta,
+        ratio,
+        max_labels,
+    )
+
+
+def select_final_for_scope(
+    candidates: list[Candidate],
+    selector_scores: np.ndarray,
+    args: argparse.Namespace,
+) -> list[int]:
+    if str(args.final_selection_scope) == "global":
+        rank_depth = min(max(1, int(args.final_rank_depth)), int(selector_scores.shape[0]))
+        label_ids = np.argsort(-selector_scores)[:rank_depth]
+        return select_final_label_ids(
+            label_ids,
+            selector_scores,
+            selector=args.selector,
+            k=args.selector_k,
+            threshold=args.selector_threshold,
+            delta=args.selector_delta,
+            ratio=args.selector_ratio,
+            max_labels=args.selector_max_labels,
+        )
+    return select_final_candidates(
+        candidates,
+        selector_scores,
+        selector=args.selector,
+        k=args.selector_k,
+        threshold=args.selector_threshold,
+        delta=args.selector_delta,
+        ratio=args.selector_ratio,
+        max_labels=args.selector_max_labels,
+    )
 
 
 def qwen_branch_scores(
@@ -1340,6 +2090,7 @@ def run_one(
     parsed_count = None
     visible_count = None
     selected_candidate_ranks: list[int] = []
+    possible_candidate_ranks: list[int] = []
     unlisted_visible: list[str] = []
     t0 = time.perf_counter()
     if skip_vlm:
@@ -1348,8 +2099,35 @@ def run_one(
         parse_warnings: list[str] = []
         confidences = {idx: 0 for idx in range(1, len(candidates) + 1)}
     elif prompt_mode == "confidence":
-        raw_qwen = args.mock_qwen_json if args.mock_qwen_json else qwen.score(image_path, prompt)  # type: ignore[union-attr]
+        raw_qwen = (
+            args.mock_qwen_json
+            if args.mock_qwen_json
+            else qwen.score(  # type: ignore[union-attr]
+                image_path,
+                prompt,
+                max_new_tokens=args.qwen_max_new_tokens,
+                min_pixels=args.qwen_min_pixels,
+                max_pixels=args.qwen_max_pixels,
+            )
+        )
         confidences, parse_warnings, parsed_qwen = parse_qwen_confidences(raw_qwen, len(candidates))
+    elif prompt_mode == "present_possible":
+        prompt = build_present_possible_prompt(candidates)
+        raw_qwen = (
+            args.mock_qwen_json
+            if args.mock_qwen_json
+            else qwen.score(  # type: ignore[union-attr]
+                image_path,
+                prompt,
+                max_new_tokens=args.qwen_max_new_tokens,
+                min_pixels=args.qwen_min_pixels,
+                max_pixels=args.qwen_max_pixels,
+            )
+        )
+        confidences, selected_candidate_ranks, possible_candidate_ranks, parse_warnings, parsed_qwen = (
+            parse_present_possible_confidences(raw_qwen, candidates)
+        )
+        visible_count = len(selected_candidate_ranks)
     elif prompt_mode in ("count_select", "aligned_count_select"):
         min_count = max(0, int(args.count_select_min_count))
         max_count = int(args.count_select_max_count) if int(args.count_select_max_count) > 0 else len(candidates)
@@ -1358,7 +2136,17 @@ def run_one(
             prompt = build_aligned_count_select_prompt(candidates, min_count, max_count)
         else:
             prompt = build_count_select_prompt(candidates, min_count, max_count)
-        raw_qwen = args.mock_qwen_json if args.mock_qwen_json else qwen.score(image_path, prompt)  # type: ignore[union-attr]
+        raw_qwen = (
+            args.mock_qwen_json
+            if args.mock_qwen_json
+            else qwen.score(  # type: ignore[union-attr]
+                image_path,
+                prompt,
+                max_new_tokens=args.qwen_max_new_tokens,
+                min_pixels=args.qwen_min_pixels,
+                max_pixels=args.qwen_max_pixels,
+            )
+        )
         raw_count = raw_qwen
         visible_count, count_warnings, parsed_count = parse_visible_ingredient_count(raw_qwen, min_count, max_count)
         selected_candidate_ranks, select_warnings, parsed_qwen = parse_selected_candidate_ranks(
@@ -1396,8 +2184,10 @@ def run_one(
         fused_scores = np.asarray(visual_scores, dtype=np.float32)
         fusion_mode = "visual_only_skip_vlm_rel_gap"
         selector_scores = score_view(fused_scores, args.skip_vlm_visual_selector_score_mode)
-        selected_ids = select_final_candidates(
-            candidates,
+        skip_k = min(max(1, int(args.top_k)), len(labels))
+        skip_label_ids = np.argsort(-visual_scores)[:skip_k]
+        selected_ids = select_final_label_ids(
+            skip_label_ids,
             selector_scores,
             selector=args.skip_vlm_visual_selector,
             k=args.skip_vlm_visual_selector_k,
@@ -1414,6 +2204,18 @@ def run_one(
         rank_to_label_id = {candidate.rank: candidate.label_id for candidate in candidates}
         selected_ids = [rank_to_label_id[rank] for rank in selected_candidate_ranks if rank in rank_to_label_id]
         fusion_mode = f"vlm_{prompt_mode}_direct_count_{visible_count}"
+    elif prompt_mode == "present_possible":
+        fused_scores = args.visual_weight * row_z_1d(visual_scores)
+        fusion_parts = [f"visual_row_z_w{args.visual_weight:.3g}"]
+        if args.qwen_weight:
+            fused_scores = fused_scores + args.qwen_weight * row_z_1d(qwen_scores)
+            fusion_parts.append(f"qwen_present_{args.qwen_reducer}_row_z_w{args.qwen_weight:.3g}")
+        if confidence1_label_ids and args.qwen_possible_weight:
+            fused_scores = fused_scores + args.qwen_possible_weight * row_z_1d(qwen_possible_scores)
+            fusion_parts.append(f"qwen_possible_{args.qwen_reducer}_row_z_w{args.qwen_possible_weight:.3g}")
+        fusion_mode = "+".join(fusion_parts)
+        selector_scores = score_view(fused_scores, args.selector_score_mode)
+        selected_ids = select_final_for_scope(candidates, selector_scores, args)
     else:
         fused_scores = args.visual_weight * row_z_1d(visual_scores)
         fusion_parts = [f"visual_w{args.visual_weight:.3g}"]
@@ -1432,16 +2234,7 @@ def run_one(
         fusion_mode = "+".join(fusion_parts)
 
         selector_scores = score_view(fused_scores, args.selector_score_mode)
-        selected_ids = select_final_candidates(
-            candidates,
-            selector_scores,
-            selector=args.selector,
-            k=args.selector_k,
-            threshold=args.selector_threshold,
-            delta=args.selector_delta,
-            ratio=args.selector_ratio,
-            max_labels=args.selector_max_labels,
-        )
+        selected_ids = select_final_for_scope(candidates, selector_scores, args)
     for candidate in candidates:
         candidate.qwen_score = float(qwen_scores[candidate.label_id])
         candidate.qwen_possible_score = float(qwen_possible_scores[candidate.label_id])
@@ -1456,6 +2249,7 @@ def run_one(
         "models": {
             "siglip_model": args.siglip_model,
             "siglip_pretrained": args.siglip_pretrained,
+            **siglip_runtime_info(args, embedder),
             "qwen_model": args.qwen_model,
             "vlm_model": args.qwen_model,
             "vlm_family": resolve_vlm_family(args.qwen_model, args.vlm_family),
@@ -1464,10 +2258,18 @@ def run_one(
             "torch_dtype": args.torch_dtype,
         },
         "settings": {
+            "task1_logic": args.task1_logic,
+            "legacy_keep_candidate_list": args.legacy_keep_candidate_list,
             "candidate_list_mode": args.candidate_list_mode,
             "dynamic_candidate_relative_delta": args.dynamic_candidate_relative_delta,
             "dynamic_candidate_min_k": args.dynamic_candidate_min_k,
             "dynamic_candidate_max_k": args.dynamic_candidate_max_k,
+            "legacy_single_top_k": args.legacy_single_top_k,
+            "legacy_top_k_step": args.legacy_top_k_step,
+            "legacy_max_top_k_candidates": args.legacy_max_top_k_candidates,
+            "legacy_count_rank_depth": args.legacy_count_rank_depth,
+            "legacy_count_threshold": args.legacy_count_threshold,
+            "legacy_count_delta": args.legacy_count_delta,
             "effective_candidate_k": len(candidates),
             "top_k": args.top_k,
             "visual_weight": args.visual_weight,
@@ -1479,6 +2281,8 @@ def run_one(
             "count_select_min_count": args.count_select_min_count,
             "count_select_max_count": args.count_select_max_count,
             "vlm_max_new_tokens": args.qwen_max_new_tokens,
+            "vlm_min_pixels": args.qwen_min_pixels,
+            "vlm_max_pixels": args.qwen_max_pixels,
             "skip_vlm_rel_gap_threshold": args.skip_vlm_rel_gap_threshold,
             "skip_vlm_visual_selector": args.skip_vlm_visual_selector,
             "skip_vlm_visual_selector_score_mode": args.skip_vlm_visual_selector_score_mode,
@@ -1494,6 +2298,8 @@ def run_one(
             "selector_delta": args.selector_delta,
             "selector_ratio": args.selector_ratio,
             "selector_max_labels": args.selector_max_labels,
+            "final_selection_scope": args.final_selection_scope,
+            "final_rank_depth": args.final_rank_depth,
         },
         "fusion_mode": fusion_mode,
         "candidate_policy": candidate_policy,
@@ -1505,6 +2311,7 @@ def run_one(
             "count_parsed": parsed_count,
             "visible_ingredient_count": visible_count,
             "selected_candidate_ranks": selected_candidate_ranks,
+            "possible_candidate_ranks": possible_candidate_ranks,
             "unlisted_visible": unlisted_visible,
             "raw_text": raw_qwen,
             "parsed": parsed_qwen,
@@ -1711,6 +2518,88 @@ def write_predictions_csv(path: Path, rows: list[dict[str, Any]]) -> None:
         writer.writerows(rows)
 
 
+def checkpoint_path(path: Path, suffix: str) -> Path:
+    return path.with_name(f"{path.stem}{suffix}{path.suffix}")
+
+
+def write_eval_checkpoint(
+    *,
+    out_path: Path,
+    csv_path: Path,
+    args: argparse.Namespace,
+    runtime: Task1Runtime,
+    image_paths: list[Path],
+    predictions: list[set[int]],
+    truths: list[set[int]],
+    csv_rows: list[dict[str, Any]],
+    traces: list[dict[str, Any]],
+    error: str | None = None,
+) -> None:
+    if not traces:
+        return
+    partial_json = checkpoint_path(out_path, "_partial")
+    partial_csv = checkpoint_path(csv_path, "_partial")
+    metrics = None
+    if not args.inference_only and len(predictions) == len(truths):
+        metrics = metrics_from_sets(predictions, truths)
+    summary = {
+        "schema_version": "orin_cuda_siglip2_qwen3vl_eval_partial_v1",
+        "partial": True,
+        "error": error,
+        "completed_rows": len(traces),
+        "image_count": len(image_paths),
+        "inference_only": bool(args.inference_only),
+        "seed": args.seed,
+        "models": {
+            "siglip_model": args.siglip_model,
+            "siglip_pretrained": args.siglip_pretrained,
+            **siglip_runtime_info(args, runtime.embedder),
+            "qwen_model": args.qwen_model,
+            "vlm_model": args.qwen_model,
+            "vlm_family": resolve_vlm_family(args.qwen_model, args.vlm_family),
+            **vlm_runtime_info(args),
+            "device": args.device,
+            "torch_dtype": args.torch_dtype,
+        },
+        "settings": {
+            "task1_logic": args.task1_logic,
+            "legacy_keep_candidate_list": args.legacy_keep_candidate_list,
+            "candidate_list_mode": args.candidate_list_mode,
+            "dynamic_candidate_relative_delta": args.dynamic_candidate_relative_delta,
+            "dynamic_candidate_min_k": args.dynamic_candidate_min_k,
+            "dynamic_candidate_max_k": args.dynamic_candidate_max_k,
+            "top_k": args.top_k,
+            "vlm_prompt_mode": args.vlm_prompt_mode,
+            "vlm_max_new_tokens": args.qwen_max_new_tokens,
+            "vlm_min_pixels": args.qwen_min_pixels,
+            "vlm_max_pixels": args.qwen_max_pixels,
+            "visual_weight": args.visual_weight,
+            "qwen_weight": args.qwen_weight,
+            "qwen_possible_weight": args.qwen_possible_weight,
+            "selector": args.selector,
+            "selector_score_mode": args.selector_score_mode,
+            "selector_threshold": args.selector_threshold,
+            "selector_ratio": args.selector_ratio,
+            "selector_max_labels": args.selector_max_labels,
+            "final_selection_scope": args.final_selection_scope,
+            "final_rank_depth": args.final_rank_depth,
+            "skip_vlm_rel_gap_threshold": args.skip_vlm_rel_gap_threshold,
+            "qwen_runtime_source": qwen_runtime_source(args),
+            "checkpoint_every": args.checkpoint_every,
+        },
+        "text_cache": runtime.text_cache,
+        "metrics": metrics,
+        "timing_summary_sec": summarize_timings(traces, runtime.model_load_timings),
+        "skip_vlm_summary": summarize_skip_vlm(traces),
+        "traces": traces,
+    }
+    partial_json.parent.mkdir(parents=True, exist_ok=True)
+    partial_json.write_text(json.dumps(summary, indent=2, sort_keys=True), encoding="utf-8")
+    write_predictions_csv(partial_csv, csv_rows)
+    print(f"Partial checkpoint JSON: {partial_json}", flush=True)
+    print(f"Partial checkpoint CSV: {partial_csv}", flush=True)
+
+
 def print_eval_metrics(metrics: dict[str, Any]) -> None:
     print("Final metrics:")
     print(
@@ -1747,17 +2636,19 @@ def load_runtime(args: argparse.Namespace) -> Task1Runtime:
     gt_row_map = {} if args.inference_only else read_ground_truth_row_map(args.image_ground_truth_map, cleaned_rows)
 
     t0 = time.perf_counter()
-    embedder = OpenCLIPSigLIP2Embedder(args.siglip_model, args.siglip_pretrained, args.device, args.torch_dtype)
+    embedder = build_siglip2_embedder(args)
     load_siglip2_sec = time.perf_counter() - t0
 
     t0 = time.perf_counter()
+    text_cache_required = bool(args.text_cache_require_hit or getattr(embedder, "backend", "") == "tensorrt_engine")
     text_embeddings, text_cache = load_or_build_text_embeddings(
         embedder,
         labels,
-        args.siglip_model,
+        siglip_text_cache_model_key(args, embedder),
         args.siglip_pretrained,
         args.text_cache,
         use_cache=not args.no_text_cache,
+        require_cache_hit=text_cache_required,
     )
     text_embeddings_sec = time.perf_counter() - t0
 
@@ -1840,6 +2731,8 @@ def main() -> None:
     if args.image is None and args.eval_samples <= 0:
         raise SystemExit("Provide --image or --eval-samples N.")
 
+    ram_monitor = MemoryMonitor(enabled=args.measure_ram, interval_ms=args.ram_sample_interval_ms)
+    ram_monitor.start()
     runtime = load_runtime(args)
 
     args.output_dir.mkdir(parents=True, exist_ok=True)
@@ -1851,6 +2744,7 @@ def main() -> None:
         if moe_usage is not None:
             report["moe_expert_usage"] = moe_usage
             write_moe_expert_usage_summary(moe_usage, args.moe_expert_usage_json)
+        report["ram"] = ram_monitor.stop()
         out_path = write_single_report(report, image_path, args)
         print_single_report(report, out_path)
         if args.moe_expert_usage_json is not None:
@@ -1858,22 +2752,26 @@ def main() -> None:
         return
 
     image_paths = list_eval_images(args.image_dir, args.images_list, args.eval_samples, args.seed, args.eval_first)
+    eval_name = f"eval_first_{len(image_paths)}_samples" if args.eval_first else f"eval_{len(image_paths)}_samples"
+    out_path = args.output_json or args.output_dir / f"{eval_name}.json"
+    csv_path = args.predictions_csv or args.output_dir / f"{eval_name}_predictions.csv"
     predictions: list[set[int]] = []
     truths: list[set[int]] = []
     csv_rows: list[dict[str, Any]] = []
     traces: list[dict[str, Any]] = []
-    measurement_enabled = bool(args.measure or args.measure_power)
+    measurement_enabled = bool(args.measure or args.measure_power or args.measure_ram)
     power_monitor = PowerMonitor(enabled=args.measure_power, interval_ms=args.power_sample_interval_ms)
     measured_wall_sec = 0.0
     power_summary: dict[str, Any] = {}
+    ram_summary: dict[str, Any] = {"enabled": False}
     if measurement_enabled:
         power_monitor.start()
     measurement_t0 = time.perf_counter()
+    checkpoint_error: str | None = None
     try:
         for idx, image_path in enumerate(image_paths, start=1):
             report = build_single_report(runtime, image_path, args, zero_model_load_timings())
             pred = set(int(x) for x in report["selected_label_ids"])
-            predictions.append(pred)
             row: dict[str, Any] = {
                 "row_id": idx - 1,
                 "image": image_path.name,
@@ -1886,9 +2784,11 @@ def main() -> None:
                 "raw_qwen": report["qwen"]["raw_text"],
             }
             if args.inference_only:
+                predictions.append(pred)
                 row_f1_text = "n/a"
             else:
                 truth = set(ground_truth_ids_for_image(image_path.name, runtime.cleaned_rows, runtime.label_to_id, runtime.gt_row_map))
+                predictions.append(pred)
                 truths.append(truth)
                 denom = 2 * len(pred & truth) + len(pred - truth) + len(truth - pred)
                 row_f1 = (2 * len(pred & truth) / denom) if denom else 1.0
@@ -1902,10 +2802,42 @@ def main() -> None:
                 f"f1={row_f1_text} time={report['timings_sec']['total_image_sec']:.3f}s "
                 f"qwen={report['timings_sec']['qwen_sec']:.3f}s pred={report['selected_labels']}"
             )
+            if args.checkpoint_every > 0 and idx % args.checkpoint_every == 0:
+                write_eval_checkpoint(
+                    out_path=out_path,
+                    csv_path=csv_path,
+                    args=args,
+                    runtime=runtime,
+                    image_paths=image_paths,
+                    predictions=predictions,
+                    truths=truths,
+                    csv_rows=csv_rows,
+                    traces=traces,
+                )
+    except Exception as exc:
+        checkpoint_error = f"{type(exc).__name__}: {exc}"
+        raise
     finally:
         measured_wall_sec = time.perf_counter() - measurement_t0
         if measurement_enabled:
             power_summary = power_monitor.stop(wall_sec=measured_wall_sec)
+        ram_summary = ram_monitor.stop()
+        if traces and args.checkpoint_every > 0:
+            try:
+                write_eval_checkpoint(
+                    out_path=out_path,
+                    csv_path=csv_path,
+                    args=args,
+                    runtime=runtime,
+                    image_paths=image_paths,
+                    predictions=predictions,
+                    truths=truths,
+                    csv_rows=csv_rows,
+                    traces=traces,
+                    error=checkpoint_error,
+                )
+            except Exception as checkpoint_exc:
+                print(f"WARNING: failed to write partial checkpoint: {checkpoint_exc}", flush=True)
 
     metrics = None if args.inference_only else metrics_from_sets(predictions, truths)
     summary = {
@@ -1918,6 +2850,7 @@ def main() -> None:
         "models": {
             "siglip_model": args.siglip_model,
             "siglip_pretrained": args.siglip_pretrained,
+            **siglip_runtime_info(args, runtime.embedder),
             "qwen_model": args.qwen_model,
             "vlm_model": args.qwen_model,
             "vlm_family": resolve_vlm_family(args.qwen_model, args.vlm_family),
@@ -1926,15 +2859,32 @@ def main() -> None:
             "torch_dtype": args.torch_dtype,
         },
         "settings": {
+            "task1_logic": args.task1_logic,
+            "legacy_keep_candidate_list": args.legacy_keep_candidate_list,
             "candidate_list_mode": args.candidate_list_mode,
             "dynamic_candidate_relative_delta": args.dynamic_candidate_relative_delta,
             "dynamic_candidate_min_k": args.dynamic_candidate_min_k,
             "dynamic_candidate_max_k": args.dynamic_candidate_max_k,
             "top_k": args.top_k,
             "vlm_prompt_mode": args.vlm_prompt_mode,
+            "vlm_max_new_tokens": args.qwen_max_new_tokens,
+            "vlm_min_pixels": args.qwen_min_pixels,
+            "vlm_max_pixels": args.qwen_max_pixels,
+            "visual_weight": args.visual_weight,
+            "qwen_weight": args.qwen_weight,
+            "qwen_possible_weight": args.qwen_possible_weight,
+            "selector": args.selector,
+            "selector_score_mode": args.selector_score_mode,
+            "selector_threshold": args.selector_threshold,
+            "selector_ratio": args.selector_ratio,
+            "selector_max_labels": args.selector_max_labels,
+            "final_selection_scope": args.final_selection_scope,
+            "final_rank_depth": args.final_rank_depth,
+            "skip_vlm_rel_gap_threshold": args.skip_vlm_rel_gap_threshold,
             "qwen_runtime_source": qwen_runtime_source(args),
         },
         "text_cache": runtime.text_cache,
+        "ram": ram_summary,
         "traces": traces,
         "timing_summary_sec": summarize_timings(traces, runtime.model_load_timings),
         "skip_vlm_summary": summarize_skip_vlm(traces),
@@ -1973,11 +2923,8 @@ def main() -> None:
                 else {}
             ),
         )
-    eval_name = f"eval_first_{len(image_paths)}_samples" if args.eval_first else f"eval_{len(image_paths)}_samples"
-    out_path = args.output_json or args.output_dir / f"{eval_name}.json"
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(summary, indent=2, sort_keys=True), encoding="utf-8")
-    csv_path = args.predictions_csv or args.output_dir / f"{eval_name}_predictions.csv"
     write_predictions_csv(csv_path, csv_rows)
     if metrics is not None:
         print_eval_metrics(metrics)
@@ -1989,6 +2936,9 @@ def main() -> None:
     if summary["skip_vlm_summary"]["enabled"]:
         print("Skip VLM summary:")
         print(json.dumps(summary["skip_vlm_summary"], indent=2, sort_keys=True))
+    if summary["ram"].get("enabled"):
+        print("RAM summary:")
+        print(json.dumps(summary["ram"], indent=2, sort_keys=True))
     if "benchmark" in summary:
         print_benchmark_summary(summary["benchmark"])
     print(f"Evaluation JSON: {out_path}")

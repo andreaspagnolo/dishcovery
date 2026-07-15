@@ -5,8 +5,11 @@ import argparse
 import csv
 import hashlib
 import json
+import math
 import os
 import random
+import sys
+import threading
 import time
 from dataclasses import dataclass
 from pathlib import Path
@@ -19,6 +22,8 @@ os.environ.setdefault("TOKENIZERS_PARALLELISM", "false")
 import numpy as np
 from PIL import Image, ImageFile
 
+import orin_task1_pipeline as task1_siglip
+import edgellm_qwen
 from orin_measurements import PowerMonitor, build_benchmark_summary, print_benchmark_summary, query_nvpmodel
 
 
@@ -34,6 +39,9 @@ DEFAULT_EVALUATION_JSON = ROOT / "labels/evaluation_data.json"
 DEFAULT_OUTPUT_DIR = ROOT / "outputs/task2_orin"
 DEFAULT_SIGLIP_MODEL = "hf-hub:timm/ViT-gopt-16-SigLIP2-384"
 DEFAULT_SIGLIP_PRETRAINED = ""
+DEFAULT_SIGLIP_ONNX_DIR = ROOT / "models/onnx/ViT-gopt-16-SigLIP2-384-ONNX"
+DEFAULT_SIGLIP_TRT_CACHE_DIR = ROOT / "models/onnx/trt_cache"
+DEFAULT_SIGLIP_TRT_ENGINE = Path("/home/danilopau/models_quant/siglip2_visual/visual_fp16.engine")
 DEFAULT_RERANKER_SIZE = "8B"
 DEFAULT_RERANKER_MODEL = "Qwen/Qwen3-VL-Reranker-8B"
 RERANKER_MODEL_BY_SIZE = {
@@ -129,6 +137,25 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--siglip-model", default=DEFAULT_SIGLIP_MODEL)
     parser.add_argument("--siglip-pretrained", default=DEFAULT_SIGLIP_PRETRAINED)
     parser.add_argument("--siglip-image-size", type=int, default=384)
+    parser.add_argument(
+        "--siglip-backend",
+        choices=("auto", "pytorch", "onnxruntime", "tensorrt", "tensorrt_engine", "cuda", "cpu"),
+        default="pytorch",
+        help=(
+            "SigLIP2 runtime. pytorch keeps OpenCLIP. onnxruntime uses ONNX CPU. "
+            "cuda and tensorrt use ONNX Runtime GPU providers when available. "
+            "tensorrt_engine loads a serialized visual TensorRT engine and requires precomputed text embeddings."
+        ),
+    )
+    parser.add_argument("--siglip-onnx-dir", type=Path, default=DEFAULT_SIGLIP_ONNX_DIR)
+    parser.add_argument("--siglip-trt-cache-dir", type=Path, default=DEFAULT_SIGLIP_TRT_CACHE_DIR)
+    parser.add_argument("--siglip-trt-engine", type=Path, default=DEFAULT_SIGLIP_TRT_ENGINE)
+    parser.add_argument(
+        "--siglip-torch-dtype",
+        default="auto",
+        choices=("auto", "float16", "bfloat16", "float32"),
+        help="Torch dtype used only by PyTorch SigLIP2. auto follows --torch-dtype.",
+    )
     parser.add_argument("--device", default="cuda", choices=("cuda", "cpu"))
     parser.add_argument("--torch-dtype", default="float16", choices=("float16", "bfloat16", "float32"))
     parser.add_argument("--text-batch-size", type=int, default=64)
@@ -144,6 +171,35 @@ def parse_args() -> argparse.Namespace:
         type=int,
         default=5,
         help="Number of caption candidates to send to Qwen per image.",
+    )
+    parser.add_argument(
+        "--candidate-list-mode",
+        choices=("fixed_topk", "dynamic_relative_delta"),
+        default="fixed_topk",
+        help=(
+            "How to build the SigLIP2 caption candidate list. fixed_topk keeps "
+            "--rerank-top-k captions. dynamic_relative_delta keeps captions close "
+            "to the top SigLIP2 score, then uses the top1/top2 gap to keep "
+            "confident images near the lower bound."
+        ),
+    )
+    parser.add_argument(
+        "--dynamic-candidate-relative-delta",
+        type=float,
+        default=0.35,
+        help="For dynamic_relative_delta, initial recall window is scores >= top_score - abs(top_score) * this value.",
+    )
+    parser.add_argument(
+        "--dynamic-candidate-min-k",
+        type=int,
+        default=3,
+        help="Minimum caption candidate count for dynamic_relative_delta.",
+    )
+    parser.add_argument(
+        "--dynamic-candidate-max-k",
+        type=int,
+        default=15,
+        help="Maximum caption candidate count for dynamic_relative_delta. Use 0 for all captions.",
     )
     parser.add_argument(
         "--final-score-mode",
@@ -182,8 +238,59 @@ def parse_args() -> argparse.Namespace:
         ),
     )
     parser.add_argument("--reranker-batch-size", type=int, default=1)
+    parser.add_argument(
+        "--reranker-backend",
+        choices=("sentence_transformers", "edgellm"),
+        default="sentence_transformers",
+        help=(
+            "Qwen reranker runtime. sentence_transformers uses the original score-head path. "
+            "edgellm uses the quantized TensorRT Edge-LLM engine."
+        ),
+    )
     parser.add_argument("--reranker-attn-implementation", default="sdpa")
     parser.add_argument("--reranker-local-files-only", action="store_true")
+    parser.add_argument(
+        "--reranker-edgellm-score-mode",
+        choices=("logit_score", "generated_yes_no"),
+        default="logit_score",
+        help=(
+            "How to score Edge-LLM reranker pairs. logit_score requires the patched persistent "
+            "server and matches the Qwen3-VL-Reranker true/no logit method. generated_yes_no is "
+            "a diagnostic fallback and is not comparable to the FP16 reranker."
+        ),
+    )
+    parser.add_argument("--reranker-edgellm-true-token-id", type=int, default=9693)
+    parser.add_argument("--reranker-edgellm-false-token-id", type=int, default=2152)
+    parser.add_argument(
+        "--reranker-edgellm-doc-max-chars",
+        type=int,
+        default=320,
+        help=(
+            "Maximum candidate-caption characters sent to the Edge-LLM reranker. "
+            "Use with a visual engine capped below the LLM max input length, e.g. 384 image tokens for a 512-token LLM."
+        ),
+    )
+    parser.add_argument("--reranker-edgellm-max-new-tokens", type=int, default=4)
+    parser.add_argument("--reranker-edgellm-ambiguous-score", type=float, default=0.5)
+    parser.add_argument("--edgellm-root", type=Path, default=Path(os.environ.get("EDGE_LLM_PATH", edgellm_qwen.DEFAULT_EDGE_LLM_PATH)))
+    parser.add_argument("--edgellm-workspace", type=Path, default=Path(os.environ.get("WORKSPACE_DIR", edgellm_qwen.DEFAULT_WORKSPACE_DIR)))
+    parser.add_argument("--edgellm-model-name", default=os.environ.get("MODEL_NAME", "Qwen3-VL-Reranker-2B"))
+    parser.add_argument("--edgellm-llm-engine-profile", default=edgellm_qwen.DEFAULT_LLM_ENGINE_PROFILE)
+    parser.add_argument("--edgellm-llm-engine-dir", type=Path, default=None)
+    parser.add_argument("--edgellm-visual-engine-dir", type=Path, default=None)
+    parser.add_argument("--edgellm-binary", type=Path, default=None)
+    parser.add_argument("--edgellm-persistent-binary", type=Path, default=None)
+    parser.add_argument("--edgellm-plugin-path", type=Path, default=None)
+    parser.add_argument("--edgellm-runtime-mode", choices=("subprocess", "persistent"), default="persistent")
+    parser.add_argument("--edgellm-timeout-sec", type=float, default=300.0)
+    parser.add_argument("--edgellm-startup-timeout-sec", type=float, default=300.0)
+    parser.add_argument("--edgellm-keep-io", action="store_true")
+    parser.add_argument("--edgellm-dump-profile", action="store_true")
+    parser.add_argument("--edgellm-warmup", type=int, default=0)
+    parser.add_argument("--edgellm-temperature", type=float, default=0.0)
+    parser.add_argument("--edgellm-top-p", type=float, default=1.0)
+    parser.add_argument("--edgellm-top-k", type=int, default=1)
+    parser.add_argument("--edgellm-enable-thinking", action="store_true")
     parser.add_argument(
         "--hf-token-file",
         type=Path,
@@ -201,6 +308,16 @@ def parse_args() -> argparse.Namespace:
         default=ROOT / "outputs/cache/orin_task2_siglip2_caption_bank_cache.npz",
     )
     parser.add_argument(
+        "--caption-cache-allow-mismatch",
+        action="store_true",
+        help="Load caption_embeddings from --caption-cache when shape matches even if the metadata hash differs.",
+    )
+    parser.add_argument(
+        "--caption-cache-require-hit",
+        action="store_true",
+        help="Fail instead of running the text encoder when --caption-cache cannot be loaded.",
+    )
+    parser.add_argument(
         "--image-cache",
         type=Path,
         default=ROOT / "outputs/cache/orin_task2_siglip2_food500_subset_image_cache.npz",
@@ -216,6 +333,8 @@ def parse_args() -> argparse.Namespace:
         help="Use per-query evaluation and add latency, throughput, power, and energy summary.",
     )
     parser.add_argument("--measure-power", action="store_true", help="Sample Jetson tegrastats power during the per-query inference loop.")
+    parser.add_argument("--measure-ram", action="store_true", help="Sample process-tree and system RAM before and during the run.")
+    parser.add_argument("--ram-sample-interval-ms", type=int, default=200)
     parser.add_argument("--power-sample-interval-ms", type=int, default=200)
     parser.add_argument("--w-config", default="", help="Power-budget label for the run, for example 15W, 30W, or 50W.")
     args = parser.parse_args()
@@ -363,6 +482,12 @@ def select_eval_rows(
     else:
         rows = evaluation_rows
     rows = [row for row in rows if (args.image_dir / row.filename).exists()]
+    if not rows:
+        source = str(args.images_list) if args.images_list is not None else str(args.manifest)
+        raise FileNotFoundError(
+            f"No evaluation images were found under {args.image_dir}. "
+            f"Check --image-dir and --images-list/--manifest. Source: {source}"
+        )
     if args.eval_all:
         return rows
     if args.eval_samples <= 0:
@@ -430,6 +555,8 @@ def select_inference_rows(args: argparse.Namespace) -> list[Food500Row]:
     if missing:
         raise FileNotFoundError(f"{len(missing)} image-list entries are missing from {args.image_dir}: {missing[:10]}")
     rows = [Food500Row(cat="", filename=name, caption="") for name in names]
+    if not rows:
+        raise FileNotFoundError(f"No inference images were found under {args.image_dir}")
     if args.eval_all:
         return rows
     if args.eval_samples <= 0:
@@ -591,6 +718,128 @@ def normalize_rows(x: np.ndarray) -> np.ndarray:
     return x / np.clip(np.linalg.norm(x, axis=1, keepdims=True), 1e-12, None)
 
 
+def read_proc_status_kib(pid: int, key: str) -> int:
+    try:
+        for line in Path(f"/proc/{pid}/status").read_text(encoding="utf-8", errors="ignore").splitlines():
+            if line.startswith(f"{key}:"):
+                parts = line.split()
+                return int(parts[1]) if len(parts) >= 2 else 0
+    except Exception:
+        return 0
+    return 0
+
+
+def process_children_by_parent() -> dict[int, list[int]]:
+    children: dict[int, list[int]] = {}
+    for stat_path in Path("/proc").glob("[0-9]*/stat"):
+        try:
+            text = stat_path.read_text(encoding="utf-8", errors="ignore")
+            after_name = text.rsplit(")", 1)[1].strip().split()
+            ppid = int(after_name[1])
+            pid = int(stat_path.parent.name)
+        except Exception:
+            continue
+        children.setdefault(ppid, []).append(pid)
+    return children
+
+
+def process_tree_pids(root_pid: int) -> list[int]:
+    children = process_children_by_parent()
+    seen: set[int] = set()
+    stack = [root_pid]
+    while stack:
+        pid = stack.pop()
+        if pid in seen:
+            continue
+        seen.add(pid)
+        stack.extend(children.get(pid, []))
+    return sorted(seen)
+
+
+def process_tree_rss_mib(root_pid: int) -> float:
+    kib = sum(read_proc_status_kib(pid, "VmRSS") for pid in process_tree_pids(root_pid))
+    return kib / 1024.0
+
+
+def system_memory_used_mib() -> tuple[float, float, float]:
+    values: dict[str, int] = {}
+    try:
+        for line in Path("/proc/meminfo").read_text(encoding="utf-8", errors="ignore").splitlines():
+            parts = line.split()
+            if len(parts) >= 2:
+                values[parts[0].rstrip(":")] = int(parts[1])
+    except Exception:
+        return 0.0, 0.0, 0.0
+    total = values.get("MemTotal", 0)
+    available = values.get("MemAvailable", 0)
+    used = max(0, total - available)
+    return used / 1024.0, total / 1024.0, available / 1024.0
+
+
+class MemoryMonitor:
+    def __init__(self, enabled: bool, interval_ms: int = 200) -> None:
+        self.enabled = bool(enabled)
+        self.interval_sec = max(0.05, float(interval_ms) / 1000.0)
+        self.pid = os.getpid()
+        self.samples: list[dict[str, float]] = []
+        self._stop = threading.Event()
+        self._thread: threading.Thread | None = None
+        self.baseline: dict[str, float] = {}
+
+    def sample(self) -> dict[str, float]:
+        system_used, system_total, system_available = system_memory_used_mib()
+        return {
+            "time_sec": time.perf_counter(),
+            "process_tree_rss_mib": process_tree_rss_mib(self.pid),
+            "system_used_mib": system_used,
+            "system_total_mib": system_total,
+            "system_available_mib": system_available,
+        }
+
+    def start(self) -> None:
+        if not self.enabled:
+            return
+        self.baseline = self.sample()
+        self.samples = [dict(self.baseline)]
+        self._stop.clear()
+        self._thread = threading.Thread(target=self._run, daemon=True)
+        self._thread.start()
+
+    def _run(self) -> None:
+        while not self._stop.wait(self.interval_sec):
+            self.samples.append(self.sample())
+
+    def stop(self) -> dict[str, Any]:
+        if not self.enabled:
+            return {"enabled": False}
+        self._stop.set()
+        if self._thread is not None:
+            self._thread.join(timeout=max(1.0, self.interval_sec * 2.0))
+        self.samples.append(self.sample())
+        process_values = [sample["process_tree_rss_mib"] for sample in self.samples]
+        system_values = [sample["system_used_mib"] for sample in self.samples]
+        baseline_process = float(self.baseline.get("process_tree_rss_mib", process_values[0] if process_values else 0.0))
+        baseline_system = float(self.baseline.get("system_used_mib", system_values[0] if system_values else 0.0))
+        peak_process = max(process_values) if process_values else baseline_process
+        peak_system = max(system_values) if system_values else baseline_system
+        last = self.samples[-1] if self.samples else {}
+        return {
+            "enabled": True,
+            "sample_count": len(self.samples),
+            "interval_ms": int(self.interval_sec * 1000),
+            "baseline_process_tree_rss_mib": baseline_process,
+            "peak_process_tree_rss_mib": peak_process,
+            "delta_process_tree_rss_mib": peak_process - baseline_process,
+            "final_process_tree_rss_mib": float(last.get("process_tree_rss_mib", 0.0)),
+            "baseline_system_used_mib": baseline_system,
+            "peak_system_used_mib": peak_system,
+            "delta_system_used_mib": peak_system - baseline_system,
+            "final_system_used_mib": float(last.get("system_used_mib", 0.0)),
+            "system_total_mib": float(last.get("system_total_mib", 0.0)),
+            "system_available_mib": float(last.get("system_available_mib", 0.0)),
+        }
+
+
 class OpenCLIPSigLIP2Embedder:
     def __init__(self, model_name: str, pretrained: str, device: str, torch_dtype: str, image_size: int) -> None:
         self.torch = require_torch()
@@ -606,6 +855,8 @@ class OpenCLIPSigLIP2Embedder:
             "bfloat16": self.torch.bfloat16,
             "float32": self.torch.float32,
         }[torch_dtype]
+        self.torch_dtype = torch_dtype
+        self.autocast_enabled = self.device.type == "cuda" and torch_dtype != "float32"
         model_source = resolve_open_clip_source(model_name)
         if model_source != model_name:
             print(f"Using cached OpenCLIP snapshot: {model_source.removeprefix('local-dir:')}")
@@ -622,7 +873,7 @@ class OpenCLIPSigLIP2Embedder:
             for start in range(0, len(texts), batch_size):
                 batch_texts = texts[start : start + batch_size]
                 tokens = self.tokenizer(batch_texts).to(self.device)
-                with self.torch.autocast(device_type=self.device.type, dtype=self.autocast_dtype, enabled=self.device.type == "cuda"):
+                with self.torch.autocast(device_type=self.device.type, dtype=self.autocast_dtype, enabled=self.autocast_enabled):
                     feats = self.model.encode_text(tokens)
                 feats = feats / feats.norm(dim=-1, keepdim=True).clamp_min(1e-12)
                 chunks.append(torch_tensor_to_numpy(feats))
@@ -639,7 +890,7 @@ class OpenCLIPSigLIP2Embedder:
                     image = Image.open(path).convert("RGB")
                     tensors.append(self.preprocess_image_no_numpy(image))
                 batch = self.torch.stack(tensors, dim=0).to(self.device)
-                with self.torch.autocast(device_type=self.device.type, dtype=self.autocast_dtype, enabled=self.device.type == "cuda"):
+                with self.torch.autocast(device_type=self.device.type, dtype=self.autocast_dtype, enabled=self.autocast_enabled):
                     feats = self.model.encode_image(batch)
                 feats = feats / feats.norm(dim=-1, keepdim=True).clamp_min(1e-12)
                 chunks.append(torch_tensor_to_numpy(feats))
@@ -650,7 +901,7 @@ class OpenCLIPSigLIP2Embedder:
         with Image.open(image_path) as image:
             tensor = self.preprocess_image_no_numpy(image.convert("RGB")).unsqueeze(0).to(self.device)
         with self.torch.inference_mode():
-            with self.torch.autocast(device_type=self.device.type, dtype=self.autocast_dtype, enabled=self.device.type == "cuda"):
+            with self.torch.autocast(device_type=self.device.type, dtype=self.autocast_dtype, enabled=self.autocast_enabled):
                 feats = self.model.encode_image(tensor)
             feats = feats / feats.norm(dim=-1, keepdim=True).clamp_min(1e-12)
         return normalize_rows(torch_tensor_to_numpy(feats))[0]
@@ -658,7 +909,7 @@ class OpenCLIPSigLIP2Embedder:
     def preprocess_image_no_numpy(self, image: Image.Image) -> Any:
         resampling = getattr(Image, "Resampling", Image).BICUBIC
         image = image.convert("RGB").resize((self.image_size, self.image_size), resampling)
-        raw = image.tobytes()
+        raw = bytearray(image.tobytes())
         try:
             tensor = self.torch.frombuffer(raw, dtype=self.torch.uint8)
         except Exception:
@@ -667,6 +918,173 @@ class OpenCLIPSigLIP2Embedder:
         tensor = tensor.reshape(self.image_size, self.image_size, 3).permute(2, 0, 1).float()
         tensor = tensor / 255.0
         return (tensor - 0.5) / 0.5
+
+
+class ONNXSigLIP2Embedder:
+    def __init__(self, model_name: str, onnx_dir: Path, backend: str, trt_cache_dir: Path, image_size: int) -> None:
+        self.base = task1_siglip.ONNXSigLIP2Embedder(
+            model_name=model_name,
+            onnx_dir=onnx_dir,
+            backend=backend,
+            trt_cache_dir=trt_cache_dir,
+            image_size=image_size,
+        )
+        self.backend = self.base.backend
+        self.onnx_provider = self.base.onnx_provider
+        self.onnx_dir = self.base.onnx_dir
+        self.session_providers = self.base.session_providers
+        self.image_size = int(image_size)
+
+    def encode_texts(self, texts: list[str], batch_size: int) -> np.ndarray:
+        return self.base.encode_texts(texts, batch_size)
+
+    def encode_images(self, image_paths: list[Path], batch_size: int) -> np.ndarray:
+        chunks: list[np.ndarray] = []
+        for start in range(0, len(image_paths), batch_size):
+            paths = image_paths[start : start + batch_size]
+            embeddings = []
+            for path in paths:
+                with Image.open(path) as image:
+                    embeddings.append(self.base.encode_image(image.convert("RGB")))
+            chunks.append(np.stack(embeddings, axis=0))
+            print(f"Encoded images {min(start + batch_size, len(image_paths))}/{len(image_paths)}", flush=True)
+        return normalize_rows(np.concatenate(chunks, axis=0))
+
+    def encode_image(self, image_path: Path) -> np.ndarray:
+        with Image.open(image_path) as image:
+            return self.base.encode_image(image.convert("RGB"))
+
+
+class TensorRTEngineSigLIP2VisualEmbedder:
+    def __init__(self, engine_path: Path, image_size: int) -> None:
+        self.engine_path = engine_path.expanduser().resolve()
+        if not self.engine_path.exists():
+            raise FileNotFoundError(f"Missing SigLIP2 TensorRT visual engine: {self.engine_path}")
+        self.torch = require_torch()
+        if not self.torch.cuda.is_available():
+            raise RuntimeError("The TensorRT visual engine backend requires CUDA.")
+        try:
+            import tensorrt as trt
+        except Exception:
+            system_site = "/usr/lib/python3.10/dist-packages"
+            if system_site not in sys.path:
+                sys.path.append(system_site)
+            try:
+                import tensorrt as trt
+            except Exception as exc:
+                raise RuntimeError("TensorRT Python bindings are required for --siglip-backend tensorrt_engine.") from exc
+
+        self.trt = trt
+        self.backend = "tensorrt_engine"
+        self.onnx_provider = None
+        self.onnx_dir = None
+        self.session_providers: list[str] = []
+        self.image_size = int(image_size)
+        self.logger = trt.Logger(trt.Logger.WARNING)
+        self.runtime = trt.Runtime(self.logger)
+        self.engine = self.runtime.deserialize_cuda_engine(self.engine_path.read_bytes())
+        if self.engine is None:
+            raise RuntimeError(f"Could not deserialize TensorRT engine: {self.engine_path}")
+        self.context = self.engine.create_execution_context()
+        self.input_name = ""
+        self.output_name = ""
+        for idx in range(self.engine.num_io_tensors):
+            name = self.engine.get_tensor_name(idx)
+            mode = self.engine.get_tensor_mode(name)
+            if mode == trt.TensorIOMode.INPUT:
+                self.input_name = name
+            elif mode == trt.TensorIOMode.OUTPUT:
+                self.output_name = name
+        if not self.input_name or not self.output_name:
+            raise RuntimeError(f"Could not identify input/output tensors in {self.engine_path}")
+        self.context.set_input_shape(self.input_name, (1, 3, self.image_size, self.image_size))
+        print(f"Using TensorRT SigLIP2 visual engine: {self.engine_path}")
+
+    def encode_texts(self, texts: list[str], batch_size: int) -> np.ndarray:
+        del texts, batch_size
+        raise RuntimeError(
+            "--siglip-backend tensorrt_engine loads only the visual encoder. "
+            "Use --caption-cache with --caption-cache-require-hit for precomputed text embeddings."
+        )
+
+    def preprocess_image_tensor(self, image_path: Path) -> Any:
+        resampling = getattr(Image, "Resampling", Image).BICUBIC
+        with Image.open(image_path) as image:
+            image = image.convert("RGB").resize((self.image_size, self.image_size), resampling)
+            raw = bytearray(image.tobytes())
+        try:
+            tensor = self.torch.frombuffer(raw, dtype=self.torch.uint8)
+        except Exception:
+            storage = self.torch.ByteStorage.from_buffer(raw)
+            tensor = self.torch.ByteTensor(storage)
+        tensor = tensor.reshape(self.image_size, self.image_size, 3).permute(2, 0, 1).float()
+        tensor = (tensor / 255.0 - 0.5) / 0.5
+        return tensor.unsqueeze(0).contiguous().cuda(non_blocking=True)
+
+    def encode_image(self, image_path: Path) -> np.ndarray:
+        tensor = self.preprocess_image_tensor(image_path)
+        output = self.torch.empty((1, 1536), device="cuda", dtype=self.torch.float32)
+        self.context.set_tensor_address(self.input_name, int(tensor.data_ptr()))
+        self.context.set_tensor_address(self.output_name, int(output.data_ptr()))
+        stream = self.torch.cuda.current_stream()
+        ok = self.context.execute_async_v3(stream_handle=stream.cuda_stream)
+        if not ok:
+            raise RuntimeError("TensorRT SigLIP2 visual engine execution failed.")
+        stream.synchronize()
+        return normalize_rows(torch_tensor_to_numpy(output))[0]
+
+    def encode_images(self, image_paths: list[Path], batch_size: int) -> np.ndarray:
+        del batch_size
+        rows = []
+        for idx, image_path in enumerate(image_paths, start=1):
+            rows.append(self.encode_image(image_path))
+            print(f"Encoded images {idx}/{len(image_paths)}", flush=True)
+        return normalize_rows(np.stack(rows, axis=0))
+
+
+def resolve_siglip_backend(args: argparse.Namespace) -> str:
+    if str(args.siglip_backend) == "tensorrt_engine":
+        return "tensorrt_engine"
+    return task1_siglip.resolve_siglip_backend(args, image_size=int(args.siglip_image_size))
+
+
+def siglip_torch_dtype(args: argparse.Namespace) -> str:
+    value = str(getattr(args, "siglip_torch_dtype", "auto"))
+    if value == "auto":
+        return str(args.torch_dtype)
+    return value
+
+
+def build_siglip2_embedder(args: argparse.Namespace) -> Any:
+    backend = resolve_siglip_backend(args)
+    if backend == "tensorrt_engine":
+        return TensorRTEngineSigLIP2VisualEmbedder(args.siglip_trt_engine, args.siglip_image_size)
+    if backend in {"onnxruntime", "tensorrt", "cuda", "cpu"}:
+        return ONNXSigLIP2Embedder(
+            args.siglip_model,
+            args.siglip_onnx_dir,
+            backend,
+            args.siglip_trt_cache_dir,
+            args.siglip_image_size,
+        )
+    return OpenCLIPSigLIP2Embedder(
+        args.siglip_model,
+        args.siglip_pretrained,
+        args.device,
+        siglip_torch_dtype(args),
+        args.siglip_image_size,
+    )
+
+
+def siglip_runtime_info(embedder: Any) -> dict[str, Any]:
+    return {
+        "siglip_backend": getattr(embedder, "backend", "pytorch"),
+        "siglip_onnx_dir": str(getattr(embedder, "onnx_dir", "") or "") or None,
+        "siglip_trt_engine": str(getattr(embedder, "engine_path", "") or "") or None,
+        "siglip_onnx_provider": getattr(embedder, "onnx_provider", None),
+        "siglip_session_providers": getattr(embedder, "session_providers", []),
+        "siglip_torch_dtype": getattr(embedder, "torch_dtype", None),
+    }
 
 
 def load_or_build_caption_embeddings(
@@ -679,6 +1097,9 @@ def load_or_build_caption_embeddings(
             "version": CAPTION_CACHE_VERSION,
             "model": args.siglip_model,
             "pretrained": args.siglip_pretrained,
+            "siglip_backend": args.siglip_backend,
+            "siglip_onnx_dir": str(args.siglip_onnx_dir),
+            "siglip_torch_dtype": siglip_torch_dtype(args),
             "caption_text_mode": args.caption_text_mode,
             "captions": [
                 {
@@ -696,11 +1117,23 @@ def load_or_build_caption_embeddings(
     if not args.no_caption_cache and args.caption_cache.exists():
         try:
             data = np.load(args.caption_cache, allow_pickle=False)
+            cached_embeddings = normalize_rows(data["caption_embeddings"])
             if str(data["cache_hash"]) == cache_hash:
                 info["hit"] = True
-                return normalize_rows(data["caption_embeddings"]), info
+                return cached_embeddings, info
+            if args.caption_cache_allow_mismatch and cached_embeddings.shape[0] == len(caption_bank):
+                info["hit"] = True
+                info["hash_mismatch_ignored"] = True
+                info["cached_shape"] = list(cached_embeddings.shape)
+                return cached_embeddings, info
+            info["load_warning"] = "cache_hash_mismatch"
         except Exception as exc:
             info["load_warning"] = str(exc)
+    if args.caption_cache_require_hit:
+        raise RuntimeError(
+            f"Caption embedding cache was required but not usable: {args.caption_cache}. "
+            f"Reason: {info.get('load_warning', 'cache_missing')}"
+        )
     texts = [item.text for item in caption_bank]
     embeddings = embedder.encode_texts(texts, args.text_batch_size)
     if not args.no_caption_cache:
@@ -720,6 +1153,9 @@ def load_image_cache(args: argparse.Namespace) -> tuple[dict[str, np.ndarray], d
         return {}, info
     try:
         data = np.load(args.image_cache, allow_pickle=False)
+        cached_backend = str(data["siglip_backend"]) if "siglip_backend" in data.files else "pytorch"
+        cached_onnx_dir = str(data["siglip_onnx_dir"]) if "siglip_onnx_dir" in data.files else ""
+        expected_onnx_dir = str(args.siglip_onnx_dir) if str(args.siglip_backend) != "pytorch" else ""
         if str(data["cache_version"]) != IMAGE_CACHE_VERSION:
             info["load_warning"] = "cache_version_mismatch"
             return {}, info
@@ -727,6 +1163,8 @@ def load_image_cache(args: argparse.Namespace) -> tuple[dict[str, np.ndarray], d
             str(data["siglip_model"]) != args.siglip_model
             or str(data["siglip_pretrained"]) != args.siglip_pretrained
             or int(data["siglip_image_size"]) != int(args.siglip_image_size)
+            or cached_backend != str(args.siglip_backend)
+            or cached_onnx_dir != expected_onnx_dir
         ):
             info["load_warning"] = "model_mismatch"
             return {}, info
@@ -754,6 +1192,8 @@ def save_image_cache(path: Path, cache: dict[str, np.ndarray], args: argparse.Na
         siglip_model=np.asarray(args.siglip_model),
         siglip_pretrained=np.asarray(args.siglip_pretrained),
         siglip_image_size=np.asarray(int(args.siglip_image_size)),
+        siglip_backend=np.asarray(str(args.siglip_backend)),
+        siglip_onnx_dir=np.asarray(str(args.siglip_onnx_dir) if str(args.siglip_backend) != "pytorch" else ""),
         image_names=np.asarray(names),
         image_embeddings=embeddings,
     )
@@ -785,11 +1225,12 @@ def build_caption_recall(
 ) -> list[CaptionCandidate]:
     if len(caption_bank) == 0:
         return []
-    depth = min(max(args.siglip_top_k, args.rerank_top_k), len(caption_bank))
+    candidate_count = caption_candidate_count_for_scores(scores, len(caption_bank), args)
+    depth = min(max(args.siglip_top_k, candidate_count), len(caption_bank))
     top_idx = np.argpartition(-scores, depth - 1)[:depth]
     ordered = top_idx[np.argsort(-scores[top_idx])]
     candidates: list[CaptionCandidate] = []
-    for idx in ordered[: args.rerank_top_k]:
+    for idx in ordered[:candidate_count]:
         item = caption_bank[int(idx)]
         candidates.append(
             CaptionCandidate(
@@ -802,6 +1243,57 @@ def build_caption_recall(
             )
         )
     return candidates
+
+
+def task2_dynamic_gap_cap(sorted_scores: np.ndarray, min_k: int, max_k: int) -> int:
+    if sorted_scores.shape[0] <= 1:
+        return min_k
+
+    top_gap = float(sorted_scores[0] - sorted_scores[1])
+    if top_gap >= 3.0:
+        target = 3
+    elif top_gap >= 2.0:
+        target = 5
+    elif top_gap >= 1.0:
+        target = 7
+    elif top_gap >= 0.5:
+        target = 10
+    else:
+        target = 15
+    return min(max(target, min_k), max_k)
+
+
+def caption_candidate_count_for_scores(
+    scores: np.ndarray,
+    caption_count: int,
+    args: argparse.Namespace,
+) -> int:
+    if caption_count <= 0:
+        raise ValueError("No captions available for candidate selection")
+
+    mode = str(args.candidate_list_mode)
+    if mode == "fixed_topk":
+        return min(max(1, int(args.rerank_top_k)), caption_count)
+
+    if mode == "dynamic_relative_delta":
+        relative_delta = float(args.dynamic_candidate_relative_delta)
+        if relative_delta < 0.0:
+            raise ValueError("--dynamic-candidate-relative-delta must be non-negative")
+        min_k = max(1, int(args.dynamic_candidate_min_k))
+        raw_max_k = int(args.dynamic_candidate_max_k)
+        max_k = caption_count if raw_max_k <= 0 else min(max(1, raw_max_k), caption_count)
+        if min_k > max_k:
+            raise ValueError("--dynamic-candidate-min-k must be <= --dynamic-candidate-max-k")
+        score_array = np.asarray(scores, dtype=np.float32)
+        sorted_scores = np.sort(score_array)[::-1]
+        top_score = float(sorted_scores[0])
+        threshold = top_score - abs(top_score) * relative_delta
+        raw_count = int((score_array >= threshold).sum())
+        gap_cap = task2_dynamic_gap_cap(sorted_scores, min_k, max_k)
+        count = min(max(raw_count, min_k), gap_cap)
+        return min(max(count, min_k), max_k)
+
+    raise ValueError(f"Unsupported candidate list mode: {mode}")
 
 
 def patch_qwen_reranker_config(model_name_or_path: str, local_files_only: bool, hf_token: str | None) -> str:
@@ -830,6 +1322,11 @@ def patch_qwen_reranker_config(model_name_or_path: str, local_files_only: bool, 
 
 def preflight_reranker_requirements(args: argparse.Namespace) -> None:
     if args.mock_reranker or args.final_score_mode == "siglip":
+        return
+    if args.reranker_backend == "edgellm":
+        if args.reranker_edgellm_score_mode == "logit_score" and args.edgellm_runtime_mode != "persistent":
+            raise RuntimeError("--reranker-edgellm-score-mode logit_score requires --edgellm-runtime-mode persistent.")
+        edgellm_qwen.validate_config(edgellm_qwen.config_from_args(args))
         return
     try:
         import sentence_transformers  # noqa: F401
@@ -943,6 +1440,130 @@ class QwenVLCaptionReranker:
         return scores
 
 
+class EdgeLLMCaptionReranker:
+    def __init__(self, args: argparse.Namespace) -> None:
+        self.args = args
+        self.config = edgellm_qwen.config_from_args(args)
+        edgellm_qwen.validate_config(self.config)
+        self.scorer = edgellm_qwen.EdgeLLMQwenScorer(
+            self.config,
+            max_new_tokens=max(1, int(args.reranker_edgellm_max_new_tokens)),
+        )
+        self.score_mode = str(args.reranker_edgellm_score_mode)
+        self.max_new_tokens = 1 if self.score_mode == "logit_score" else max(1, int(args.reranker_edgellm_max_new_tokens))
+        self.ambiguous_score = float(args.reranker_edgellm_ambiguous_score)
+        self.true_token_id = int(args.reranker_edgellm_true_token_id)
+        self.false_token_id = int(args.reranker_edgellm_false_token_id)
+        self.doc_max_chars = max(0, int(args.reranker_edgellm_doc_max_chars))
+        self.instruction = (
+            "Carefully compare the food image with the candidate caption. "
+            "Score high only when the visible dish, ingredients, cooking method, sauce, plating, "
+            "and other visual details match the caption."
+        )
+        self.prompt_prefix = (
+            "Carefully compare the food image with the candidate caption. "
+            "Answer only yes or no. The answer is yes only when the visible dish, ingredients, "
+            "cooking method, sauce, plating, and other visual details match the caption.\n"
+            "Candidate caption: "
+        )
+
+    def parse_score(self, output: str) -> float:
+        text = " ".join(str(output).strip().lower().replace("<|im_end|>", " ").split())
+        if text.startswith("yes") or text in {"y", "true"}:
+            return 1.0
+        if text.startswith("no") or text in {"n", "false"}:
+            return 0.0
+        return self.ambiguous_score
+
+    @staticmethod
+    def sigmoid(value: float) -> float:
+        if value >= 0:
+            z = math.exp(-value)
+            return 1.0 / (1.0 + z)
+        z = math.exp(value)
+        return z / (1.0 + z)
+
+    def truncate_document(self, text: str) -> str:
+        clean = " ".join(str(text).strip().split())
+        if self.doc_max_chars <= 0 or len(clean) <= self.doc_max_chars:
+            return clean
+        return clean[: self.doc_max_chars].rsplit(" ", 1)[0].strip() or clean[: self.doc_max_chars].strip()
+
+    def make_reranker_messages(self, image_path: Path, candidate_text: str) -> list[dict[str, Any]]:
+        # Mirrors Qwen3-VL-Reranker format_mm_instruction: system prompt plus
+        # Instruct/Query/Document fields. The image is the query and the caption is the document.
+        return [
+            {
+                "role": "system",
+                "content": [
+                    {
+                        "type": "text",
+                        "text": (
+                            "Judge whether the Document meets the requirements based on the Query "
+                            'and the Instruct provided. Note that the answer can only be "yes" or "no".'
+                        ),
+                    }
+                ],
+            },
+            {
+                "role": "user",
+                "content": [
+                    {"type": "text", "text": "<Instruct>: " + self.instruction},
+                    {"type": "text", "text": "<Query>:"},
+                    {"type": "image", "image": str(Path(image_path).expanduser().resolve())},
+                    {"type": "text", "text": "\n<Document>:"},
+                    {"type": "text", "text": self.truncate_document(candidate_text)},
+                ],
+            },
+        ]
+
+    def score_pair_logit(self, image_path: Path, candidate_text: str) -> float:
+        response = self.scorer.score_token_logits_messages(
+            self.make_reranker_messages(image_path, candidate_text),
+            [self.true_token_id, self.false_token_id],
+            max_new_tokens=1,
+        )
+        responses = response.get("responses")
+        if not isinstance(responses, list) or not responses:
+            raise RuntimeError(f"Edge-LLM token-logit response has no responses: {response}")
+        token_logits = responses[0].get("token_logits")
+        if not isinstance(token_logits, list) or len(token_logits) < 2:
+            raise RuntimeError(
+                "Edge-LLM token-logit response does not contain token_logits. "
+                "Apply patches/tensorrt_edgellm_reranker_logits.patch and rebuild llm_persistent_server."
+            )
+        true_logit = float(token_logits[0])
+        false_logit = float(token_logits[1])
+        return self.sigmoid(true_logit - false_logit)
+
+    def score_pair_generated_yes_no(self, image_path: Path, candidate_text: str) -> tuple[float, str]:
+        output = self.scorer.score(
+            image_path,
+            self.prompt_prefix + self.truncate_document(candidate_text),
+            max_new_tokens=self.max_new_tokens,
+        )
+        return self.parse_score(output), output
+
+    def score_pairs(self, image_paths: list[Path], candidate_texts: list[str], batch_size: int) -> list[float]:
+        del batch_size
+        if len(image_paths) != len(candidate_texts):
+            raise ValueError("image_paths and candidate_texts must have the same length")
+        scores: list[float] = []
+        total_pairs = len(candidate_texts)
+        for idx, (image_path, text) in enumerate(zip(image_paths, candidate_texts), start=1):
+            if self.score_mode == "logit_score":
+                score = self.score_pair_logit(image_path, str(text))
+                output = "token_logits"
+            else:
+                score, output = self.score_pair_generated_yes_no(image_path, str(text))
+            scores.append(score)
+            print(f"EdgeLLM reranked image-caption pairs {idx}/{total_pairs}: score={score:.3f} output={output[:40]!r}", flush=True)
+        return scores
+
+    def close(self) -> None:
+        self.scorer.close()
+
+
 def normalize_score_values(values: list[float]) -> list[float]:
     arr = np.asarray(values, dtype=np.float32)
     std = float(arr.std())
@@ -1001,6 +1622,8 @@ def row_accuracy(correct: int, total: int) -> float:
 
 def run_pipeline_per_query_measurement(args: argparse.Namespace) -> dict[str, Any]:
     t0_total = time.perf_counter()
+    ram_monitor = MemoryMonitor(enabled=args.measure_ram, interval_ms=args.ram_sample_interval_ms)
+    ram_monitor.start()
     hf_token = configure_hf_token(args)
 
     caption_bank_json = args.caption_bank_json or args.evaluation_json
@@ -1030,26 +1653,31 @@ def run_pipeline_per_query_measurement(args: argparse.Namespace) -> dict[str, An
 
     timings: dict[str, float] = {}
     t0 = time.perf_counter()
-    embedder = OpenCLIPSigLIP2Embedder(
-        args.siglip_model,
-        args.siglip_pretrained,
-        args.device,
-        args.torch_dtype,
-        args.siglip_image_size,
-    )
+    embedder = build_siglip2_embedder(args)
     timings["load_siglip2_sec"] = time.perf_counter() - t0
 
     t0 = time.perf_counter()
     caption_embeddings, caption_cache = load_or_build_caption_embeddings(embedder, caption_bank, args)
     timings["caption_embeddings_sec"] = time.perf_counter() - t0
 
-    reranker: QwenVLCaptionReranker | None = None
+    reranker: Any | None = None
     t0 = time.perf_counter()
     if args.mock_reranker or args.final_score_mode == "siglip":
         reranker_mode = "mock_siglip_scores" if args.mock_reranker else "skipped_siglip_final_score"
+    elif args.reranker_backend == "edgellm":
+        reranker = EdgeLLMCaptionReranker(args)
+        reranker_mode = (
+            f"edgellm_{args.reranker_edgellm_score_mode}:{args.edgellm_model_name}"
+            if args.final_score_mode != "siglip_guarded"
+            else f"siglip_guarded:edgellm_{args.reranker_edgellm_score_mode}:{args.edgellm_model_name}"
+        )
     else:
         reranker = QwenVLCaptionReranker(args, hf_token)
-        reranker_mode = args.reranker_model if args.final_score_mode != "siglip_guarded" else f"siglip_guarded:{args.reranker_model}"
+        reranker_mode = (
+            f"sentence_transformers:{args.reranker_model}"
+            if args.final_score_mode != "siglip_guarded"
+            else f"siglip_guarded:sentence_transformers:{args.reranker_model}"
+        )
     timings["load_reranker_sec"] = time.perf_counter() - t0
 
     power_monitor = PowerMonitor(enabled=args.measure_power, interval_ms=args.power_sample_interval_ms)
@@ -1187,6 +1815,10 @@ def run_pipeline_per_query_measurement(args: argparse.Namespace) -> dict[str, An
     finally:
         measured_wall_sec = time.perf_counter() - measurement_t0
         power_summary = power_monitor.stop(wall_sec=measured_wall_sec)
+        if reranker is not None and hasattr(reranker, "close"):
+            reranker.close()
+
+    ram_summary = ram_monitor.stop()
 
     total = len(target_rows)
     if args.inference_only:
@@ -1245,9 +1877,14 @@ def run_pipeline_per_query_measurement(args: argparse.Namespace) -> dict[str, An
         "models": {
             "siglip_model": args.siglip_model,
             "siglip_pretrained": args.siglip_pretrained,
+            **siglip_runtime_info(embedder),
             "reranker_size": args.reranker_size,
             "reranker_model": args.reranker_model,
+            "reranker_backend": args.reranker_backend,
             "reranker_mode": reranker_mode,
+            "reranker_edgellm_score_mode": args.reranker_edgellm_score_mode if args.reranker_backend == "edgellm" else None,
+            "reranker_edgellm_doc_max_chars": args.reranker_edgellm_doc_max_chars if args.reranker_backend == "edgellm" else None,
+            "edgellm_model_name": args.edgellm_model_name if args.reranker_backend == "edgellm" else None,
             "device": args.device,
             "torch_dtype": args.torch_dtype,
         },
@@ -1256,6 +1893,10 @@ def run_pipeline_per_query_measurement(args: argparse.Namespace) -> dict[str, An
             "siglip_image_size": args.siglip_image_size,
             "siglip_top_k": args.siglip_top_k,
             "rerank_top_k": args.rerank_top_k,
+            "candidate_list_mode": args.candidate_list_mode,
+            "dynamic_candidate_relative_delta": args.dynamic_candidate_relative_delta,
+            "dynamic_candidate_min_k": args.dynamic_candidate_min_k,
+            "dynamic_candidate_max_k": args.dynamic_candidate_max_k,
             "final_score_mode": args.final_score_mode,
             "rerank_weight": args.rerank_weight,
             "siglip_keep_gap": args.siglip_keep_gap,
@@ -1277,6 +1918,7 @@ def run_pipeline_per_query_measurement(args: argparse.Namespace) -> dict[str, An
         "image_cache": {"enabled": False, "reason": "per_query_measurement_encodes_each_image"},
         "metrics": metrics,
         "benchmark": benchmark,
+        "ram": ram_summary,
         "timings_sec": timings,
         "traces": traces,
         "csv_rows": csv_rows,
@@ -1314,13 +1956,7 @@ def run_pipeline(args: argparse.Namespace) -> dict[str, Any]:
 
     timings: dict[str, float] = {}
     t0 = time.perf_counter()
-    embedder = OpenCLIPSigLIP2Embedder(
-        args.siglip_model,
-        args.siglip_pretrained,
-        args.device,
-        args.torch_dtype,
-        args.siglip_image_size,
-    )
+    embedder = build_siglip2_embedder(args)
     timings["load_siglip2_sec"] = time.perf_counter() - t0
 
     t0 = time.perf_counter()
@@ -1363,11 +1999,23 @@ def run_pipeline(args: argparse.Namespace) -> dict[str, Any]:
                 pair_meta.append((image_name, cand_idx))
         rerank_pair_count = len(pair_paths)
         if pair_paths:
-            reranker = QwenVLCaptionReranker(args, hf_token)
+            if args.reranker_backend == "edgellm":
+                reranker = EdgeLLMCaptionReranker(args)
+            else:
+                reranker = QwenVLCaptionReranker(args, hf_token)
             scores = reranker.score_pairs(pair_paths, pair_texts, args.reranker_batch_size)
+            if hasattr(reranker, "close"):
+                reranker.close()
             for (image_name, cand_idx), score in zip(pair_meta, scores):
                 recall_by_image[image_name][cand_idx].rerank_score = score
-            reranker_mode = args.reranker_model if args.final_score_mode != "siglip_guarded" else f"siglip_guarded:{args.reranker_model}"
+            if args.reranker_backend == "edgellm":
+                reranker_mode = (
+                    f"edgellm_{args.reranker_edgellm_score_mode}:{args.edgellm_model_name}"
+                    if args.final_score_mode != "siglip_guarded"
+                    else f"siglip_guarded:edgellm_{args.reranker_edgellm_score_mode}:{args.edgellm_model_name}"
+                )
+            else:
+                reranker_mode = args.reranker_model if args.final_score_mode != "siglip_guarded" else f"siglip_guarded:{args.reranker_model}"
         else:
             reranker_mode = "skipped_all_by_siglip_guard" if args.final_score_mode == "siglip_guarded" else "skipped_no_pairs"
     timings["rerank_sec"] = time.perf_counter() - t0
@@ -1474,9 +2122,14 @@ def run_pipeline(args: argparse.Namespace) -> dict[str, Any]:
         "models": {
             "siglip_model": args.siglip_model,
             "siglip_pretrained": args.siglip_pretrained,
+            **siglip_runtime_info(embedder),
             "reranker_size": args.reranker_size,
             "reranker_model": args.reranker_model,
+            "reranker_backend": args.reranker_backend,
             "reranker_mode": reranker_mode,
+            "reranker_edgellm_score_mode": args.reranker_edgellm_score_mode if args.reranker_backend == "edgellm" else None,
+            "reranker_edgellm_doc_max_chars": args.reranker_edgellm_doc_max_chars if args.reranker_backend == "edgellm" else None,
+            "edgellm_model_name": args.edgellm_model_name if args.reranker_backend == "edgellm" else None,
             "device": args.device,
             "torch_dtype": args.torch_dtype,
         },
@@ -1485,6 +2138,10 @@ def run_pipeline(args: argparse.Namespace) -> dict[str, Any]:
             "siglip_image_size": args.siglip_image_size,
             "siglip_top_k": args.siglip_top_k,
             "rerank_top_k": args.rerank_top_k,
+            "candidate_list_mode": args.candidate_list_mode,
+            "dynamic_candidate_relative_delta": args.dynamic_candidate_relative_delta,
+            "dynamic_candidate_min_k": args.dynamic_candidate_min_k,
+            "dynamic_candidate_max_k": args.dynamic_candidate_max_k,
             "final_score_mode": args.final_score_mode,
             "rerank_weight": args.rerank_weight,
             "siglip_keep_gap": args.siglip_keep_gap,
